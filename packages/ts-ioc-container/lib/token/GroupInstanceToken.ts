@@ -1,4 +1,4 @@
-import { InjectionToken } from './InjectionToken';
+import { InjectionToken, startScopeOf } from './InjectionToken';
 import type { IContainer } from '../container/IContainer';
 import { MethodNotImplementedError } from '../errors/MethodNotImplementedError';
 
@@ -13,13 +13,15 @@ export type InstancePredicate = (dep: unknown) => boolean;
  */
 export class GroupInstanceToken extends InjectionToken<Instance[]> implements Serializable {
   private isCascade: boolean;
+  private readonly skipScopes: number;
 
   constructor(
     private predicate: InstancePredicate,
-    { tags = [], isCascade = true }: { tags?: string[]; isCascade?: boolean } = {},
+    { tags = [], isCascade = true, skipScopes = 0 }: { tags?: string[]; isCascade?: boolean; skipScopes?: number } = {},
   ) {
     super(tags);
     this.isCascade = isCascade;
+    this.skipScopes = skipScopes;
   }
 
   select<R>(fn: (target: Instance) => R) {
@@ -53,12 +55,28 @@ export class GroupInstanceToken extends InjectionToken<Instance[]> implements Se
     return this;
   }
 
+  /**
+   * @throws {DependencyNotFoundError} when a scope to skip has no parent.
+   */
   resolve(c: IContainer): Instance[] {
-    return c.getInstances(this.isCascade).filter(this.predicate);
+    return startScopeOf(c, this.skipScopes).getInstances(this.isCascade).filter(this.predicate);
+  }
+
+  /** A new token that reads the instances of the parent scope - see {@link InjectionToken.skipThisScope}. */
+  skipThisScope(): GroupInstanceToken {
+    return new GroupInstanceToken(this.predicate, {
+      tags: this.getTags(),
+      isCascade: this.isCascade,
+      skipScopes: this.skipScopes + 1,
+    });
   }
 
   addTags(...tags: string[]): GroupInstanceToken {
-    return new GroupInstanceToken(this.predicate, { tags: [...this.getTags(), ...tags], isCascade: this.isCascade });
+    return new GroupInstanceToken(this.predicate, {
+      tags: [...this.getTags(), ...tags],
+      isCascade: this.isCascade,
+      skipScopes: this.skipScopes,
+    });
   }
 
   /**

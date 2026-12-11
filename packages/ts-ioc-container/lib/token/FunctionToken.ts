@@ -1,5 +1,5 @@
 import type { IContainer } from '../container/IContainer';
-import { forwardArgs, InjectionToken } from './InjectionToken';
+import { forwardArgs, InjectionToken, startScopeOf } from './InjectionToken';
 import { InjectFn } from '../hooks/hook';
 import { ArgsFn, ResolveOptions } from '../provider/IProvider';
 import { MethodNotImplementedError } from '../errors/MethodNotImplementedError';
@@ -14,6 +14,7 @@ import { Serializable } from '../utils/basic';
 export class FunctionToken<T = any> extends InjectionToken<T> implements Serializable {
   private readonly _getArgsFn: ArgsFn;
   private readonly _isLazy: boolean;
+  private readonly _skipScopes: number;
 
   constructor(
     private readonly fn: InjectFn<T>,
@@ -21,17 +22,23 @@ export class FunctionToken<T = any> extends InjectionToken<T> implements Seriali
       getArgsFn = forwardArgs,
       isLazy = false,
       tags = [],
-    }: { getArgsFn?: ArgsFn; isLazy?: boolean; tags?: string[] } = {},
+      skipScopes = 0,
+    }: { getArgsFn?: ArgsFn; isLazy?: boolean; tags?: string[]; skipScopes?: number } = {},
   ) {
     super(tags);
     this._getArgsFn = getArgsFn;
     this._isLazy = isLazy;
+    this._skipScopes = skipScopes;
   }
 
+  /**
+   * @throws {DependencyNotFoundError} when a scope to skip has no parent.
+   */
   resolve(s: IContainer, { args = [], lazy }: ResolveOptions = {}): T {
+    const scope = startScopeOf(s, this._skipScopes);
     return this.fn({
-      scope: s,
-      args: this._getArgsFn({ scope: s, args }),
+      scope,
+      args: this._getArgsFn({ scope, args }),
       lazy: this._isLazy || lazy,
     });
   }
@@ -42,6 +49,7 @@ export class FunctionToken<T = any> extends InjectionToken<T> implements Seriali
       getArgsFn: (options) => [...parentFn(options), ...newArgs],
       isLazy: this._isLazy,
       tags: this.getTags(),
+      skipScopes: this._skipScopes,
     });
   }
 
@@ -51,6 +59,7 @@ export class FunctionToken<T = any> extends InjectionToken<T> implements Seriali
       getArgsFn: (options) => [...parentFn(options), ...fn(options.scope)],
       isLazy: this._isLazy,
       tags: this.getTags(),
+      skipScopes: this._skipScopes,
     });
   }
 
@@ -59,6 +68,7 @@ export class FunctionToken<T = any> extends InjectionToken<T> implements Seriali
       getArgsFn: this._getArgsFn,
       isLazy: true,
       tags: this.getTags(),
+      skipScopes: this._skipScopes,
     });
   }
 
@@ -67,6 +77,17 @@ export class FunctionToken<T = any> extends InjectionToken<T> implements Seriali
       getArgsFn: this._getArgsFn,
       isLazy: this._isLazy,
       tags: [...this.getTags(), ...tags],
+      skipScopes: this._skipScopes,
+    });
+  }
+
+  /** A new token that resolves from the parent of the scope it is given - see {@link InjectionToken.skipThisScope}. */
+  skipThisScope(): FunctionToken<T> {
+    return new FunctionToken<T>(this.fn, {
+      getArgsFn: this._getArgsFn,
+      isLazy: this._isLazy,
+      tags: this.getTags(),
+      skipScopes: this._skipScopes + 1,
     });
   }
 

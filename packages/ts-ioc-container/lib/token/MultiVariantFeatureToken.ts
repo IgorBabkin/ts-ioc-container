@@ -1,5 +1,5 @@
 import { type DependencyKey, type IContainer } from '../container/IContainer';
-import { forwardArgs, InjectionToken } from './InjectionToken';
+import { forwardArgs, InjectionToken, startScopeOf } from './InjectionToken';
 import { type ArgsFn, type ResolveOptions } from '../provider/IProvider';
 import { type Serializable } from '../utils/basic';
 import { ProxyRegistry } from '../utils/ProxyRegistry';
@@ -11,7 +11,7 @@ import {
   IFeatureFlagsToken,
 } from '../feature/IFeatureFlags';
 
-export type FeatureTokenOptions = { getArgsFn?: ArgsFn; isLazy?: boolean; tags?: string[] };
+export type FeatureTokenOptions = { getArgsFn?: ArgsFn; isLazy?: boolean; tags?: string[]; skipScopes?: number };
 
 /** What a feature token reads from its flag: whether it is on, and the named variant served, if any. */
 export type FeatureEvaluation<V extends string = string> = { enabled: boolean; variant?: V };
@@ -54,14 +54,16 @@ export class MultiVariantFeatureToken<T = any, V extends string = string>
 {
   private readonly _getArgsFn: ArgsFn;
   private readonly _isLazy: boolean;
+  private readonly _skipScopes: number;
 
   constructor(
     readonly flag: string,
-    { getArgsFn = forwardArgs, isLazy = false, tags = [] }: FeatureTokenOptions = {},
+    { getArgsFn = forwardArgs, isLazy = false, tags = [], skipScopes = 0 }: FeatureTokenOptions = {},
   ) {
     super(tags);
     this._getArgsFn = getArgsFn;
     this._isLazy = isLazy;
+    this._skipScopes = skipScopes;
   }
 
   /** The alias an implementation of the variant `name` is bound to. Declare it with `token.variantOf(feature, name)`. */
@@ -80,10 +82,11 @@ export class MultiVariantFeatureToken<T = any, V extends string = string>
   }
 
   /**
-   * @throws {DependencyNotFoundError} when the flag has no fallback, or the flag client, the feature context or the selected implementation cannot be resolved.
+   * @throws {DependencyNotFoundError} when the flag has no fallback, the flag client, the feature context or the selected implementation cannot be resolved, or a scope to skip has no parent.
    * @throws {ContainerDisposedError} when `s` has already been disposed.
    */
-  resolve(s: IContainer, { args = [], lazy }: ResolveOptions = {}): T {
+  resolve(start: IContainer, { args = [], lazy }: ResolveOptions = {}): T {
+    const s = startScopeOf(start, this._skipScopes);
     const resolveSelected = () =>
       s.resolveOneByAlias<T>(this.selectAlias(s), { args: this._getArgsFn({ scope: s, args }) });
     return ProxyRegistry.getInstance().toLazyIf(resolveSelected as () => T & object, this._isLazy || lazy);
@@ -101,6 +104,10 @@ export class MultiVariantFeatureToken<T = any, V extends string = string>
 
   lazy(): this {
     return this.copy({ isLazy: true });
+  }
+
+  skipThisScope(): this {
+    return this.copy({ skipScopes: this._skipScopes + 1 });
   }
 
   addTags(...tags: string[]): this {
@@ -125,6 +132,7 @@ export class MultiVariantFeatureToken<T = any, V extends string = string>
       getArgsFn: this._getArgsFn,
       isLazy: this._isLazy,
       tags: this.getTags(),
+      skipScopes: this._skipScopes,
       ...overrides,
     });
   }

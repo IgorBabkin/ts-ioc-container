@@ -1,5 +1,5 @@
 import { type DependencyKey, type IContainer } from '../container/IContainer';
-import { forwardArgs, InjectionToken } from './InjectionToken';
+import { forwardArgs, InjectionToken, startScopeOf } from './InjectionToken';
 import { type BindToken } from './BindToken';
 import { type IRegistration } from '../registration/IRegistration';
 import { type ArgsFn, type ResolveOptions } from '../provider/IProvider';
@@ -15,6 +15,8 @@ export type BindableTokenOptions = {
   isLazy?: boolean;
   tags?: string[];
   memberships?: DependencyKey[];
+  /** How many scopes `resolve` climbs before it starts - one per `skipThisScope()`. */
+  skipScopes?: number;
 };
 
 /**
@@ -30,15 +32,17 @@ export abstract class BindableToken<T = any, R = T> extends InjectionToken<R> im
   private readonly getArgsFn: ArgsFn;
   private readonly isLazyByDefault: boolean;
   private readonly memberships: DependencyKey[];
+  private readonly skipScopes: number;
 
   constructor(
     readonly token: DependencyKey,
-    { getArgsFn = forwardArgs, isLazy = false, tags = [], memberships = [] }: BindableTokenOptions = {},
+    { getArgsFn = forwardArgs, isLazy = false, tags = [], memberships = [], skipScopes = 0 }: BindableTokenOptions = {},
   ) {
     super(tags);
     this.getArgsFn = getArgsFn;
     this.isLazyByDefault = isLazy;
     this.memberships = memberships;
+    this.skipScopes = skipScopes;
   }
 
   /** Binds `r` under this token, and into every feature this token declared itself a variant or fallback of. */
@@ -107,6 +111,10 @@ export abstract class BindableToken<T = any, R = T> extends InjectionToken<R> im
     return this.copy({ isLazy: true });
   }
 
+  skipThisScope(): this {
+    return this.copy({ skipScopes: this.skipScopes + 1 });
+  }
+
   addTags(...tags: string[]): this {
     return this.copy({ tags: [...this.getTags(), ...tags] });
   }
@@ -117,6 +125,15 @@ export abstract class BindableToken<T = any, R = T> extends InjectionToken<R> im
 
   /** Binds `r` under this token's own key or alias. */
   protected abstract bindKey(r: IRegistration<T>): void;
+
+  /**
+   * The scope a subclass resolves from: `s`, or its ancestor after `skipThisScope()`.
+   *
+   * @throws {DependencyNotFoundError} when a scope to skip has no parent.
+   */
+  protected startScope(s: IContainer): IContainer {
+    return startScopeOf(s, this.skipScopes);
+  }
 
   /** The options a subclass resolves with: runtime args first, then this token's args; lazy if either asks. */
   protected toResolveOptions(s: IContainer, { args = [], lazy }: ResolveOptions = {}): ResolveOptions {
@@ -131,6 +148,7 @@ export abstract class BindableToken<T = any, R = T> extends InjectionToken<R> im
       isLazy: this.isLazyByDefault,
       tags: this.getTags(),
       memberships: this.memberships,
+      skipScopes: this.skipScopes,
       ...overrides,
     });
   }
