@@ -1,6 +1,7 @@
 import { type IContainer, type Tag } from '../container/IContainer';
 import { ArgsFn, ResolveOptions } from '../provider/IProvider';
 import { Is } from '../utils/basic';
+import { DependencyNotFoundError } from '../errors/DependencyNotFoundError';
 
 /**
  * The default `getArgsFn` of every token: the runtime `args` a token is
@@ -8,6 +9,24 @@ import { Is } from '../utils/basic';
  * `token.argsFn(...)` append after them.
  */
 export const forwardArgs: ArgsFn = ({ args = [] }) => args;
+
+/**
+ * The scope a token starts resolving from: `s` itself, or - for a token made
+ * with `skipThisScope()` - its parent, once per `skipThisScope()` call.
+ *
+ * @throws {DependencyNotFoundError} when a scope to skip has no parent.
+ */
+export function startScopeOf(s: IContainer, skipScopes: number): IContainer {
+  let scope = s;
+  for (let i = 0; i < skipScopes; i++) {
+    const parent = scope.getParent();
+    if (parent === undefined) {
+      throw new DependencyNotFoundError('Cannot skip this scope: it has no parent scope to resolve from.');
+    }
+    scope = parent;
+  }
+  return scope;
+}
 
 /** Base class of every token: something resolvable from a scope that can be specialized with args, lazy and tags. */
 export abstract class InjectionToken<T = any> {
@@ -22,6 +41,13 @@ export abstract class InjectionToken<T = any> {
   abstract argsFn(getArgsFn: (s: IContainer) => unknown[]): InjectionToken<T>;
   abstract lazy(): InjectionToken<T>;
   abstract addTags(...tags: Tag[]): InjectionToken<T>;
+  /**
+   * A new token that starts resolving from the parent of the scope it is
+   * resolved with, so a scope can reach the implementation it overrides -
+   * `@inject(by(IErrorHandlerToken.skipThisScope()))` hands a request-scope
+   * handler the application one. Chain it to skip more scopes.
+   */
+  abstract skipThisScope(): InjectionToken<T>;
 
   hasTag(tag: Tag): boolean {
     return this.tags.has(tag);

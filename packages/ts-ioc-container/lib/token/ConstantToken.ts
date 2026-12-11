@@ -37,6 +37,11 @@ export class ConstantToken<T = any> extends InjectionToken<T> implements Seriali
     throw new MethodNotImplementedError('ConstantToken.lazy is not implemented');
   }
 
+  /** Returns this token: a constant does not depend on the scope it is resolved from. */
+  skipThisScope(): ConstantToken<T> {
+    return this;
+  }
+
   addTags(...tags: string[]): ConstantToken<T> {
     return new ConstantToken<T>(this.token, { tags: [...this.getTags(), ...tags] });
   }

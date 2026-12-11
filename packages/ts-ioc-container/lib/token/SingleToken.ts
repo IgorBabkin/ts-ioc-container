@@ -25,8 +25,14 @@ export class SingleToken<T = any> extends BindableToken<T> {
     return (s: IContainer) => fn(this.resolve(s));
   }
 
+  /**
+   * @throws {DependencyNotFoundError} when no provider is registered for the key in the start scope or a parent.
+   */
   resolve(s: IContainer, options?: ResolveOptions): T {
-    return s.resolve(this.token, this.toResolveOptions(s, options));
+    return this.orNull(() => {
+      const scope = this.startScope(s);
+      return scope.resolve<T>(this.token, this.toResolveOptions(scope, options));
+    });
   }
 
   protected bindKey(r: IRegistration<T>) {
