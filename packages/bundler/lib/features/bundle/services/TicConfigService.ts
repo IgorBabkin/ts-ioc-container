@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { by, inject, register, SingleToken } from 'ts-ioc-container';
+import { required, inject, register, SingleToken } from 'ts-ioc-container';
 import { TicConfigError } from '../../../exceptions/DomainException';
 import { type IFileSystemService, IFileSystemServiceKey } from '../../../services/NodeFileSystemService';
 import {
@@ -42,7 +42,7 @@ export const ITicConfigServiceKey = new SingleToken<ITicConfigService>('ITicConf
 
 @register(ITicConfigServiceKey)
 export class TicConfigService implements ITicConfigService {
-  constructor(@inject(by(IFileSystemServiceKey)) private readonly fs: IFileSystemService) {}
+  constructor(@inject(required(IFileSystemServiceKey)) private readonly fs: IFileSystemService) {}
 
   /**
    * @throws {TicConfigError} when a file is missing, has another extension, cannot be parsed, or does not match the config shape; when several files are in different folders; when `extends` is invalid or circular.

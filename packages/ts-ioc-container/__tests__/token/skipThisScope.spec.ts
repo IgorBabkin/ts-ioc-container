@@ -1,5 +1,5 @@
 import {
-  by,
+  required,
   ClassToken,
   ConstantToken,
   Container,
@@ -32,7 +32,7 @@ describe('token.skipThisScope()', () => {
 
     @register(IErrorHandlerToken, scope((s) => s.hasTag('request')))
     class RequestErrorHandler implements IErrorHandler {
-      constructor(@inject(by(IErrorHandlerToken.skipThisScope())) private parent: IErrorHandler) {}
+      constructor(@inject(required(IErrorHandlerToken.skipThisScope())) private parent: IErrorHandler) {}
 
       handle(e: Error) {
         return [`request: ${e.message}`, ...this.parent.handle(e)];

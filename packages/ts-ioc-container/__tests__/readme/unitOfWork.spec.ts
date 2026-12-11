@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import {
-  by,
+  required,
   byArgs,
   Container,
   findArgOrFail,
@@ -94,7 +94,7 @@ const IUserRepositoryToken = repositoryToken<User>('IUserRepository');
 class UserRepository implements IRepository<User> {
   readonly saved: string[] = [];
 
-  constructor(@inject(by(IDatabaseToken)) private readonly db: Database) {}
+  constructor(@inject(required(IDatabaseToken)) private readonly db: Database) {}
 
   async findById(id: string): Promise<User | undefined> {
     const row = this.db.table('users').get(id);
@@ -163,7 +163,7 @@ const handleRequest = async <T>(app: IContainer, handler: (request: IContainer) 
 // --- Services that only change objects -------------------------------------
 
 class RenameUser {
-  constructor(@inject(by(entityManagerOf(IUserRepositoryToken))) private readonly users: EntityManager<User>) {}
+  constructor(@inject(required(entityManagerOf(IUserRepositoryToken))) private readonly users: EntityManager<User>) {}
 
   async run(id: string, name: string): Promise<void> {
     (await this.users.findByIdOrFail(id)).name = name;
@@ -171,7 +171,7 @@ class RenameUser {
 }
 
 class CountOrder {
-  constructor(@inject(by(entityManagerOf(IUserRepositoryToken))) private readonly users: EntityManager<User>) {}
+  constructor(@inject(required(entityManagerOf(IUserRepositoryToken))) private readonly users: EntityManager<User>) {}
 
   async run(id: string): Promise<void> {
     (await this.users.findByIdOrFail(id)).orders++;

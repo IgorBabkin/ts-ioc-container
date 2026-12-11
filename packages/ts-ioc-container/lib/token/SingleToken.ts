@@ -15,7 +15,7 @@ import { type ResolveOptions } from '../provider/IProvider';
  * class Logger implements ILogger {}
  *
  * class App {
- *   constructor(@inject(by(ILoggerToken)) logger: ILogger) {}
+ *   constructor(@inject(required(ILoggerToken)) logger: ILogger) {}
  * }
  * ILoggerToken.resolve(scope);
  * ILoggerToken.args('prefix').lazy().resolve(scope);

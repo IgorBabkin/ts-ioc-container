@@ -27,7 +27,17 @@ export {
   type InjectorHook,
   Injector,
 } from './injector/IInjector';
-export { MetadataInjector, inject, arg, args, argsFn, by, byArgs, resolveArgs } from './injector/MetadataInjector';
+export {
+  MetadataInjector,
+  inject,
+  arg,
+  args,
+  argsFn,
+  required,
+  optional,
+  byArgs,
+  resolveArgs,
+} from './injector/MetadataInjector';
 export { SimpleInjector } from './injector/SimpleInjector';
 export { ProxyInjector } from './injector/ProxyInjector';
 
@@ -121,7 +131,6 @@ export {
 // Tokens
 export { InjectionToken, isInjectionToken, forwardArgs } from './token/InjectionToken';
 export { type Injectable, toToken, argToToken } from './token/toToken';
-export { optional } from './token/optional';
 export { GroupAliasToken, toGroupAlias } from './token/GroupAliasToken';
 export { SingleAliasToken, toSingleAlias } from './token/SingleAliasToken';
 export { ClassToken } from './token/ClassToken';

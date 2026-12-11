@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import {
-  by,
+  required,
   Container,
   createComposeClassDecorator,
   DependencyNotFoundError,
@@ -94,7 +94,7 @@ class CustomerRepository implements IResettable {
 @perRequest()
 @service(IOrderServiceToken, singleton())
 class OrderService {
-  constructor(@inject(by(IOrderRepositoryToken)) private readonly orders: OrderRepository) {}
+  constructor(@inject(required(IOrderRepositoryToken)) private readonly orders: OrderRepository) {}
 
   total(): number {
     return this.orders.orders.reduce((sum, o) => sum + o.total, 0);
@@ -105,7 +105,7 @@ class OrderService {
 @perRequest('admin')
 @service(IRefundServiceToken, singleton())
 class RefundService {
-  constructor(@inject(by(IOrderRepositoryToken)) private readonly orders: OrderRepository) {}
+  constructor(@inject(required(IOrderRepositoryToken)) private readonly orders: OrderRepository) {}
 
   refund(orderId: string): void {
     this.orders.orders = this.orders.orders.filter((o) => o.id !== orderId);

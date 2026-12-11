@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { Container, inject, Registration as R, pipe, by } from '../../lib';
+import { Container, inject, Registration as R, pipe, required } from '../../lib';
 
 /**
  * Mapping injected values
@@ -29,7 +29,7 @@ describe('inject mappers', () => {
   it('should pipe the resolved dependency through every mapper', () => {
     class ApiClient {
       constructor(
-        @inject(pipe(by<Config>('Config'), takeApiUrl(), stripTrailingSlash(), requireHttps()))
+        @inject(pipe(required<Config>('Config'), takeApiUrl(), stripTrailingSlash(), requireHttps()))
         readonly apiUrl: string,
       ) {}
     }
@@ -44,7 +44,7 @@ describe('inject mappers', () => {
   it('should throw from a mapper when the resolved value is not acceptable', () => {
     class ApiClient {
       constructor(
-        @inject(pipe(by<Config>('Config'), takeApiUrl(), requireHttps()))
+        @inject(pipe(required<Config>('Config'), takeApiUrl(), requireHttps()))
         readonly apiUrl: string,
       ) {}
     }

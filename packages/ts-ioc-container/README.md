@@ -222,7 +222,7 @@ The package is built to be used by AI coding agents as well as people:
 ## Quickstart
 
 ```typescript
-import { bindTo, Container, inject, register, Registration as R, singleton, SingleToken, by } from 'ts-ioc-container';
+import { bindTo, Container, inject, register, Registration as R, singleton, SingleToken, required } from 'ts-ioc-container';
 
 interface ILogger {
   log(message: string): void;
@@ -238,7 +238,7 @@ class Logger implements ILogger {
 }
 
 class App {
-  constructor(@inject(by(ILoggerToken)) private logger: ILogger) {}
+  constructor(@inject(required(ILoggerToken)) private logger: ILogger) {}
   start() {
     this.logger.log('hello');
   }
@@ -268,10 +268,10 @@ describe('Quickstart', function () {
 - Resolve by alias: `container.resolveByAlias('Alias')` (`{ shallow: true }` for this scope only)
 - Current scope token: `select.scope.current`
 - Lazy token: `select.token('Service').lazy()`
-- Inject decorator: `@inject(by(Token))` / `@inject(by('Key'))` / `@inject(by(Logger))` — the argument is always one `InjectFn`, `by(...)` builds the usual one
+- Inject decorator: `@inject(required(Token))` / `@inject(required('Key'))` / `@inject(required(Logger))` — the argument is always one `InjectFn`, `required(...)` builds the usual one; `@inject(optional(Token))` injects `null` instead of throwing when the dependency is not found
 - Custom inject function: `@inject(({ scope, args }) => ...)`
-- Map an injected value: `@inject(pipe(by('Key'), sanitize(), validate()))`
-- Property inject: `@hook('onInit', injectProp(by('Key')))`
+- Map an injected value: `@inject(pipe(required('Key'), sanitize(), validate()))`
+- Property inject: `@hook('onInit', injectProp(required('Key')))`
 - Proxy a dependency through middleware: `@register(Token, decorate((dep, scope) => proxy(dep, scope)))` + a `GroupAliasToken` of middleware — see [Mediator](#mediator-proxy-calls-through-middleware)
 - Name a decorator stack: `const repository = (token) => createComposeClassDecorator(register(token, singleton()), addClassMeta('injection-token', () => token))`
 
@@ -296,7 +296,7 @@ describe('Quickstart', function () {
 
 ```typescript
 import 'reflect-metadata';
-import { bindTo, Container, type IContainer, inject, register, Registration as R, select, by } from 'ts-ioc-container';
+import { bindTo, Container, type IContainer, inject, register, Registration as R, select, required } from 'ts-ioc-container';
 
 /**
  * User Management Domain - Basic Dependency Injection
@@ -331,7 +331,7 @@ describe('Basic usage', function () {
   it('should inject dependencies', function () {
     // AuthService depends on IUserRepository
     class AuthService {
-      constructor(@inject(by('IUserRepository')) private userRepo: IUserRepository) {}
+      constructor(@inject(required('IUserRepository')) private userRepo: IUserRepository) {}
 
       authenticate(email: string): boolean {
         const user = this.userRepo.findByEmail(email);
@@ -355,7 +355,7 @@ describe('Basic usage', function () {
     const appContainer = new Container({ tags: ['application'] });
 
     class RequestHandler {
-      constructor(@inject(by(select.scope.current)) public requestScope: IContainer) {}
+      constructor(@inject(required(select.scope.current)) public requestScope: IContainer) {}
 
       handleRequest(): string {
         // Access request-scoped dependencies
@@ -398,7 +398,7 @@ import {
   scope,
   select,
   singleton,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 /**
@@ -459,7 +459,7 @@ describe('Scopes', function () {
     // RequestHandler can create a transaction scope for database operations
     class RequestHandler {
       constructor(
-        @inject(by(select.scope.create({ tags: ['transaction'] })))
+        @inject(required(select.scope.create({ tags: ['transaction'] })))
         public transactionScope: IContainer,
       ) {}
 
@@ -487,7 +487,7 @@ Sometimes you want to get all instances from container and its scopes. For examp
 - you can get instances from container and scope which were created by injector
 
 ```typescript
-import { bindTo, Container, inject, register, Registration as R, select, by } from 'ts-ioc-container';
+import { bindTo, Container, inject, register, Registration as R, select, required } from 'ts-ioc-container';
 
 /**
  * User Management Domain - Instance Collection
@@ -507,7 +507,7 @@ describe('Instances', function () {
   it('should collect instances across scope hierarchy', () => {
     // App that needs access to all logger instances (e.g., for flushing)
     class App {
-      constructor(@inject(by(select.instances())) public loggers: Logger[]) {}
+      constructor(@inject(required(select.instances())) public loggers: Logger[]) {}
     }
 
     const appContainer = new Container({ tags: ['application'] }).addRegistration(R.fromClass(Logger));
@@ -529,7 +529,7 @@ describe('Instances', function () {
   it('should return only current scope instances when cascade is disabled', () => {
     // Only get instances from current scope, not parent scopes
     class App {
-      constructor(@inject(by(select.instances().cascade(false))) public loggers: Logger[]) {}
+      constructor(@inject(required(select.instances().cascade(false))) public loggers: Logger[]) {}
     }
 
     const appContainer = new Container({ tags: ['application'] }).addRegistration(R.fromClass(Logger));
@@ -548,7 +548,7 @@ describe('Instances', function () {
     const isLogger = (instance: unknown) => instance instanceof Logger;
 
     class App {
-      constructor(@inject(by(select.instances(isLogger))) public loggers: Logger[]) {}
+      constructor(@inject(required(select.instances(isLogger))) public loggers: Logger[]) {}
     }
 
     const container = new Container({ tags: ['application'] }).addRegistration(R.fromClass(Logger));
@@ -685,7 +685,7 @@ Sometimes you want to create dependency only when somebody want to invoke it's m
 
 ```typescript
 import 'reflect-metadata';
-import { Container, inject, register, Registration as R, select as s, singleton, by } from 'ts-ioc-container';
+import { Container, inject, register, Registration as R, select as s, singleton, required } from 'ts-ioc-container';
 
 /**
  * User Management Domain - Lazy Loading
@@ -716,7 +716,7 @@ describe('lazy provider', () => {
 
   // EmailNotifier is expensive - establishes SMTP connection on construction
   class EmailNotifier {
-    constructor(@inject(by('SmtpConnectionStatus')) private smtp: SmtpConnectionStatus) {
+    constructor(@inject(required('SmtpConnectionStatus')) private smtp: SmtpConnectionStatus) {
       // Simulate expensive SMTP connection
       this.smtp.connect();
     }
@@ -730,7 +730,7 @@ describe('lazy provider', () => {
   // But most login requests don't need email (only password reset does)
   class AuthService {
     constructor(
-      @inject(by(s.token('EmailNotifier').lazy()))
+      @inject(required(s.token('EmailNotifier').lazy()))
       public emailNotifier: EmailNotifier,
     ) {}
 
@@ -839,7 +839,7 @@ import {
   register,
   Registration as R,
   singleton,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 /**
@@ -882,7 +882,7 @@ describe('lazy registerPipe', () => {
     // Analytics service - expensive, but only used occasionally
     @register(bindTo('AnalyticsService'), lazy(), singleton())
     class AnalyticsService {
-      constructor(@inject(by('DatabasePool')) private db: DatabasePool) {
+      constructor(@inject(required('DatabasePool')) private db: DatabasePool) {
         initLog.push('AnalyticsService initialized');
       }
 
@@ -897,7 +897,7 @@ describe('lazy registerPipe', () => {
 
     // Application service - always used
     class AppService {
-      constructor(@inject(by('AnalyticsService')) public analytics: AnalyticsService) {
+      constructor(@inject(required('AnalyticsService')) public analytics: AnalyticsService) {
         initLog.push('AppService initialized');
       }
 
@@ -994,8 +994,8 @@ describe('lazy registerPipe', () => {
     // Notification service - uses email and SMS, but maybe not both
     class NotificationService {
       constructor(
-        @inject(by('EmailService')) public email: EmailService,
-        @inject(by('SmsService')) public sms: SmsService,
+        @inject(required('EmailService')) public email: EmailService,
+        @inject(required('SmsService')) public sms: SmsService,
       ) {
         initLog.push('NotificationService initialized');
       }
@@ -1087,7 +1087,7 @@ describe('lazy registerPipe', () => {
     }
 
     class ApiService {
-      constructor(@inject(by('CacheService')) private cache: CacheService) {
+      constructor(@inject(required('CacheService')) private cache: CacheService) {
         initLog.push('ApiService initialized');
       }
 
@@ -1205,8 +1205,8 @@ describe('lazy registerPipe', () => {
 
     class Application {
       constructor(
-        @inject(by('FeatureFlagService')) private flags: FeatureFlagService,
-        @inject(by('PremiumFeature')) private premium: PremiumFeature,
+        @inject(required('FeatureFlagService')) private flags: FeatureFlagService,
+        @inject(required('PremiumFeature')) private premium: PremiumFeature,
       ) {
         initLog.push('Application initialized');
       }
@@ -1269,10 +1269,10 @@ It is called with the resolution context of the class being constructed — the
 `scope` it is built in and the runtime `args` it is built with — and whatever it
 returns is injected. There is no other form, only functions which build one:
 
-- `by(target)` — resolves a token, a `DependencyKey` or a class from the scope,
+- `required(target)` — resolves a token, a `DependencyKey` or a class from the scope,
   forwarding the runtime args (see
   [runtime args flow through tokens](#runtime-args-flow-through-tokens)):
-  `@inject(by(LoggerToken))`, `@inject(by('Logger'))`, `@inject(by(Logger))`.
+  `@inject(required(LoggerToken))`, `@inject(required('Logger'))`, `@inject(required(Logger))`.
 - `arg(index)` / `args` / `argsFn(predicate)` — pick from the runtime args.
 - `byArgs(pick)` — resolve the token `pick` finds among the runtime args.
 - `pipe(fn, ...mappers)` — map what another `InjectFn` returns.
@@ -1281,7 +1281,7 @@ returns is injected. There is no other form, only functions which build one:
   the args.
 
 ```typescript
-import { bindTo, Container, inject, register, Registration as R, by } from 'ts-ioc-container';
+import { bindTo, Container, inject, register, Registration as R, required } from 'ts-ioc-container';
 
 /**
  * User Management Domain - Metadata Injection
@@ -1290,7 +1290,7 @@ import { bindTo, Container, inject, register, Registration as R, by } from 'ts-i
  * to automatically inject dependencies into constructor parameters.
  *
  * How it works:
- * 1. @inject(by('key')) decorator marks a parameter for injection
+ * 1. @inject(required('key')) decorator marks a parameter for injection
  * 2. Container reads metadata at resolution time
  * 3. Dependencies are resolved and passed to constructor
  *
@@ -1305,10 +1305,10 @@ class Logger {
 
 class App {
   // @inject tells the container which dependency to resolve for this parameter
-  constructor(@inject(by('ILogger')) private logger: Logger) {}
+  constructor(@inject(required('ILogger')) private logger: Logger) {}
 
   // Alternative: inject via function for dynamic resolution
-  // constructor(@inject(by('ILogger')) private logger: ILogger) {}
+  // constructor(@inject(required('ILogger')) private logger: ILogger) {}
 
   getLoggerName(): string {
     return this.logger.name;
@@ -1336,18 +1336,18 @@ previous result, left to right, and the value the last one returns is what
 reaches the constructor parameter:
 
 ```typescript
-@inject(pipe(by<Config>('Config'), takeApiUrl(), stripTrailingSlash(), requireHttps()))
+@inject(pipe(required<Config>('Config'), takeApiUrl(), stripTrailingSlash(), requireHttps()))
 ```
 
 A mapper is a plain `(value) => value` function, so mappers compose into named,
 reusable steps (selecting a member, sanitizing, validating) and each step's
 parameter type is inferred from the previous one. `pipe(fn, ...mappers)` is
 itself an `InjectFn`, so it goes wherever one does — `@inject(...)`, a
-`FunctionToken`, or `injectProp(pipe(by('Config'), takeApiUrl()))`.
+`FunctionToken`, or `injectProp(pipe(required('Config'), takeApiUrl()))`.
 
 ```typescript
 import 'reflect-metadata';
-import { Container, inject, Registration as R, pipe, by } from 'ts-ioc-container';
+import { Container, inject, Registration as R, pipe, required } from 'ts-ioc-container';
 
 /**
  * Mapping injected values
@@ -1377,7 +1377,7 @@ describe('inject mappers', () => {
   it('should pipe the resolved dependency through every mapper', () => {
     class ApiClient {
       constructor(
-        @inject(pipe(by<Config>('Config'), takeApiUrl(), stripTrailingSlash(), requireHttps()))
+        @inject(pipe(required<Config>('Config'), takeApiUrl(), stripTrailingSlash(), requireHttps()))
         readonly apiUrl: string,
       ) {}
     }
@@ -1392,7 +1392,7 @@ describe('inject mappers', () => {
   it('should throw from a mapper when the resolved value is not acceptable', () => {
     class ApiClient {
       constructor(
-        @inject(pipe(by<Config>('Config'), takeApiUrl(), requireHttps()))
+        @inject(pipe(required<Config>('Config'), takeApiUrl(), requireHttps()))
         readonly apiUrl: string,
       ) {}
     }
@@ -2026,7 +2026,7 @@ Constructor parameters that should pick up positional args from `ProviderOptions
 
 Every container-backed token (`SingleToken`, `ClassToken`, `SingleAliasToken`, `GroupAliasToken`, `FunctionToken`) forwards the `args` of its own `resolve` call to the provider, exactly like `container.resolve(key, { args })` does. `token.args(...)` and `token.argsFn(...)` **append after** the runtime args, so `token.args('x').resolve(container, { args: ['r'] })` hands the provider `['r', 'x']`.
 
-Every `@inject` function is called with the args of the class being constructed, so an `InjectFn` which hands them on — `by(Token)` does, being `({ scope, ...options }) => Token.resolve(scope, options)` — **cascades** them into the injected dependency: they reach the dependency's provider, its `@inject(arg(index))` parameters, its `scopeAccess` rule and its `singleton()` cache key. One that does not — `({ scope }) => Token.resolve(scope)` — resolves the dependency with no args at all; which one a parameter wants is written at the parameter. The cascade is what lets a per-user `UserService` share a per-user `UserRepository` without passing the id along by hand:
+Every `@inject` function is called with the args of the class being constructed, so an `InjectFn` which hands them on — `required(Token)` does, being `({ scope, ...options }) => Token.resolve(scope, options)` — **cascades** them into the injected dependency: they reach the dependency's provider, its `@inject(arg(index))` parameters, its `scopeAccess` rule and its `singleton()` cache key. One that does not — `({ scope }) => Token.resolve(scope)` — resolves the dependency with no args at all; which one a parameter wants is written at the parameter. The cascade is what lets a per-user `UserService` share a per-user `UserRepository` without passing the id along by hand:
 
 ```typescript
 import {
@@ -2039,7 +2039,7 @@ import {
   Registration as R,
   singleton,
   SingleToken,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 interface IUserRepository {
@@ -2056,7 +2056,7 @@ class UserRepository implements IUserRepository {
 }
 
 class UserService {
-  constructor(@inject(by(IUserRepositoryKey)) public repository: IUserRepository) {}
+  constructor(@inject(required(IUserRepositoryKey)) public repository: IUserRepository) {}
 }
 
 describe('Token Runtime Arguments', function () {
@@ -2107,7 +2107,7 @@ import {
   Registration as R,
   SingleToken,
   singleton,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 /**
@@ -2260,11 +2260,11 @@ describe('IProvider', function () {
     class App {
       constructor(
         // Inject EntityManager configured for Users
-        @inject(by(withRepository(UserRepositoryToken)))
+        @inject(required(withRepository(UserRepositoryToken)))
         public userManager: EntityManager,
 
         // Inject EntityManager configured for Todos
-        @inject(by(withRepository(TodoRepositoryToken)))
+        @inject(required(withRepository(TodoRepositoryToken)))
         public todoManager: EntityManager,
       ) {}
     }
@@ -2427,7 +2427,7 @@ import {
   Registration as R,
   scope,
   select as s,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 /**
@@ -2483,7 +2483,7 @@ describe('alias', () => {
     // NotificationManager broadcasts to ALL registered channels
     class NotificationManager {
       constructor(
-        @inject(by(s.alias(INotificationChannel)))
+        @inject(required(s.alias(INotificationChannel)))
         private channels: INotificationChannel[],
       ) {}
 
@@ -2577,7 +2577,7 @@ import {
   Registration as R,
   select as s,
   singleton,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 /**
@@ -2623,7 +2623,7 @@ describe('Decorator Pattern', () => {
   class LoggingRepository implements IRepository {
     constructor(
       @inject(arg(0)) private repository: IRepository,
-      @inject(by(s.token('Logger').lazy())) private logger: Logger,
+      @inject(required(s.token('Logger').lazy())) private logger: Logger,
     ) {}
 
     async save(item: Todo): Promise<void> {
@@ -2647,7 +2647,7 @@ describe('Decorator Pattern', () => {
   }
 
   class App {
-    constructor(@inject(by('IRepository')) public repository: IRepository) {}
+    constructor(@inject(required('IRepository')) public repository: IRepository) {}
 
     async run() {
       await this.repository.save({ id: '1', text: 'Buy groceries' });
@@ -2905,7 +2905,7 @@ import {
   scope,
   select,
   singleton,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 /**
@@ -2966,7 +2966,7 @@ describe('Scopes', function () {
     // RequestHandler can create a transaction scope for database operations
     class RequestHandler {
       constructor(
-        @inject(by(select.scope.create({ tags: ['transaction'] })))
+        @inject(required(select.scope.create({ tags: ['transaction'] })))
         public transactionScope: IContainer,
       ) {}
 
@@ -3080,7 +3080,7 @@ import {
   createComposeParameterDecorator,
   getClassMeta,
   inject,
-  by,
+  required,
   addParamLabel,
   getParamLabels,
   register,
@@ -3134,7 +3134,10 @@ describe('composing decorators', () => {
     const ConfigToken = new SingleToken<{ apiUrl: string }>('IConfig');
 
     // @inject plus a label describing where the value came from
-    const fromConfig = createComposeParameterDecorator(inject(by(ConfigToken)), addParamLabel('source', 'config'));
+    const fromConfig = createComposeParameterDecorator(
+      inject(required(ConfigToken)),
+      addParamLabel('source', 'config'),
+    );
 
     class ApiClient {
       constructor(@fromConfig public config: { apiUrl: string }) {}
@@ -3181,7 +3184,7 @@ that evaluates ahead of time. `Feature.lazy()` defers the evaluation to first us
 ```typescript
 import 'reflect-metadata';
 import {
-  by,
+  required,
   Container,
   type FeatureContext,
   type FeatureVariant,
@@ -3268,8 +3271,8 @@ class GreenButton implements ICheckoutButton {
 
 class CheckoutPage {
   constructor(
-    @inject(by(PaymentGatewayToken)) private readonly gateway: IPaymentGateway,
-    @inject(by(CheckoutButtonToken)) private readonly button: ICheckoutButton,
+    @inject(required(PaymentGatewayToken)) private readonly gateway: IPaymentGateway,
+    @inject(required(CheckoutButtonToken)) private readonly button: ICheckoutButton,
   ) {}
 
   render(amount: number) {
@@ -3825,7 +3828,7 @@ import {
   toTask,
   type ExecutionContext,
   type HookAction,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 const execute: HookFn = (ctx) => {
@@ -3874,7 +3877,7 @@ describe('onConstruct', function () {
       connectionString = '';
 
       @onConstruct(execute)
-      connect(@inject(by('ConnectionString')) connectionString: string) {
+      connect(@inject(required('ConnectionString')) connectionString: string) {
         this.connectionString = connectionString;
         this.isConnected = true;
       }
@@ -3952,7 +3955,7 @@ describe('onConstruct', function () {
       }
 
       @onConstruct(executeAsync)
-      async connect(@inject(by('ConnectionString')) connectionString: string) {
+      async connect(@inject(required('ConnectionString')) connectionString: string) {
         await Promise.resolve();
         this.connectionString = connectionString;
         this.isConnected = true;
@@ -4023,7 +4026,7 @@ import {
   type ExecutionContext,
   type HookAction,
   type IContainerModule,
-  by,
+  required,
 } from 'ts-ioc-container';
 
 const execute: HookFn = (ctx) => {
@@ -4073,7 +4076,7 @@ class LogsRepo {
 class Logger {
   private messages: string[] = [];
 
-  constructor(@inject(by('logsRepo')) private logsRepo: LogsRepo) {}
+  constructor(@inject(required('logsRepo')) private logsRepo: LogsRepo) {}
 
   log(message: string): void {
     this.messages.push(message);
@@ -4108,7 +4111,7 @@ describe('onScopeDisposed', function () {
 
 ```typescript
 import 'reflect-metadata';
-import { Container, hook, HookCollector, injectProp, Registration, sequential, toTask, by } from 'ts-ioc-container';
+import { Container, hook, HookCollector, injectProp, Registration, sequential, toTask, required } from 'ts-ioc-container';
 
 /**
  * UI Components - Property Injection
@@ -4128,7 +4131,7 @@ describe('inject property', () => {
 
     class UserViewModel {
       // Inject 'GreetingService' into 'greeting' property during 'onInit'
-      @hook('onInit', injectProp(by('GreetingService')))
+      @hook('onInit', injectProp(required('GreetingService')))
       greetingService!: string;
 
       display(): string {
@@ -4159,7 +4162,7 @@ describe('inject property', () => {
     class UserViewModel {
       @hook(
         'onInit',
-        sequential(injectProp(by('GreetingService')), (context) => {
+        sequential(injectProp(required('GreetingService')), (context) => {
           injectedValue = context.getProperty();
         }),
       )
@@ -4203,7 +4206,7 @@ import 'reflect-metadata';
 import {
   addMethodMeta,
   addMethodTag,
-  by,
+  required,
   Container,
   decorate,
   getMethodMeta,
@@ -4271,7 +4274,7 @@ const IMediatorToken = new SingleToken<IMediator>('IMediator');
 // middleware list it receives is that scope's.
 @register(IMediatorToken)
 class Mediator implements IMediator {
-  constructor(@inject(by(IMiddlewareToken)) private readonly middlewares: IMiddleware[]) {}
+  constructor(@inject(required(IMiddlewareToken)) private readonly middlewares: IMiddleware[]) {}
 
   send(call: MethodCall): Promise<unknown> {
     const chain = this.middlewares.filter((m) => m.match(call)).sort((a, b) => b.priority - a.priority);
@@ -4332,7 +4335,7 @@ class AuditLog {
 class LoggingMiddleware implements IMiddleware {
   readonly priority = 100;
 
-  constructor(@inject(by(IAuditLogToken)) private readonly audit: AuditLog) {}
+  constructor(@inject(required(IAuditLogToken)) private readonly audit: AuditLog) {}
 
   match(): boolean {
     return true;
@@ -4357,7 +4360,7 @@ class LoggingMiddleware implements IMiddleware {
 class AuthorizationMiddleware implements IMiddleware {
   readonly priority = 50;
 
-  constructor(@inject(by(ICurrentUserToken)) private readonly user: ICurrentUser) {}
+  constructor(@inject(required(ICurrentUserToken)) private readonly user: ICurrentUser) {}
 
   match({ target, method }: MethodCall): boolean {
     return getMethodMeta('requiresRole', target, method) !== undefined;
@@ -4526,7 +4529,7 @@ the whole list.
 ```typescript
 import 'reflect-metadata';
 import {
-  by,
+  required,
   Container,
   decorate,
   getHooks,
@@ -4647,7 +4650,7 @@ const IStationsControllerToken = new SingleToken<StationsController>('IStationsC
 
 @register(IStationsControllerToken, actions())
 class StationsController {
-  constructor(@inject(by(IStationServiceToken)) private readonly stations: IStationService) {}
+  constructor(@inject(required(IStationServiceToken)) private readonly stations: IStationService) {}
 
   @action(
     requireState(IConnectionToken, (c) => c.online, 'Station is offline.'),
@@ -4723,7 +4726,7 @@ optionally translated.
 ```typescript
 import 'reflect-metadata';
 import {
-  by,
+  required,
   Container,
   GroupAliasToken,
   hasHooks,
@@ -4780,8 +4783,8 @@ const IErrorHandlerToken = new SingleToken<IErrorHandler>('IErrorHandler');
 @register(IErrorHandlerToken)
 class BubblingErrorHandler implements IErrorHandler {
   constructor(
-    @inject(by(select.scope.current)) private readonly scope: IContainer,
-    @inject(by(IControllerToken)) private readonly controllers: object[],
+    @inject(required(select.scope.current)) private readonly scope: IContainer,
+    @inject(required(IControllerToken)) private readonly controllers: object[],
   ) {}
 
   onError(error: unknown): void {
@@ -4948,7 +4951,7 @@ replays what its predicate selects.
 import 'reflect-metadata';
 import {
   addMethodTag,
-  by,
+  required,
   Container,
   decorate,
   getMethodTags,
@@ -5051,7 +5054,7 @@ const IChargingServiceToken = new SingleToken<ChargingService>('IChargingService
 class ChargingService {
   readonly started: string[] = [];
 
-  constructor(@inject(by(IConnectionToken)) private readonly connection: IConnection) {}
+  constructor(@inject(required(IConnectionToken)) private readonly connection: IConnection) {}
 
   @retryable()
   async startCharge(stationId: string): Promise<void> {
@@ -5128,7 +5131,7 @@ only change objects; a failed request writes nothing.
 ```typescript
 import 'reflect-metadata';
 import {
-  by,
+  required,
   byArgs,
   Container,
   findArgOrFail,
@@ -5222,7 +5225,7 @@ const IUserRepositoryToken = repositoryToken<User>('IUserRepository');
 class UserRepository implements IRepository<User> {
   readonly saved: string[] = [];
 
-  constructor(@inject(by(IDatabaseToken)) private readonly db: Database) {}
+  constructor(@inject(required(IDatabaseToken)) private readonly db: Database) {}
 
   async findById(id: string): Promise<User | undefined> {
     const row = this.db.table('users').get(id);
@@ -5291,7 +5294,7 @@ const handleRequest = async <T>(app: IContainer, handler: (request: IContainer) 
 // --- Services that only change objects -------------------------------------
 
 class RenameUser {
-  constructor(@inject(by(entityManagerOf(IUserRepositoryToken))) private readonly users: EntityManager<User>) {}
+  constructor(@inject(required(entityManagerOf(IUserRepositoryToken))) private readonly users: EntityManager<User>) {}
 
   async run(id: string, name: string): Promise<void> {
     (await this.users.findByIdOrFail(id)).name = name;
@@ -5299,7 +5302,7 @@ class RenameUser {
 }
 
 class CountOrder {
-  constructor(@inject(by(entityManagerOf(IUserRepositoryToken))) private readonly users: EntityManager<User>) {}
+  constructor(@inject(required(entityManagerOf(IUserRepositoryToken))) private readonly users: EntityManager<User>) {}
 
   async run(id: string): Promise<void> {
     (await this.users.findByIdOrFail(id)).orders++;
@@ -5370,7 +5373,7 @@ any scope; `createComposeClassDecorator` names a combination you repeat.
 ```typescript
 import 'reflect-metadata';
 import {
-  by,
+  required,
   Container,
   createComposeClassDecorator,
   DependencyNotFoundError,
@@ -5464,7 +5467,7 @@ class CustomerRepository implements IResettable {
 @perRequest()
 @service(IOrderServiceToken, singleton())
 class OrderService {
-  constructor(@inject(by(IOrderRepositoryToken)) private readonly orders: OrderRepository) {}
+  constructor(@inject(required(IOrderRepositoryToken)) private readonly orders: OrderRepository) {}
 
   total(): number {
     return this.orders.orders.reduce((sum, o) => sum + o.total, 0);
@@ -5475,7 +5478,7 @@ class OrderService {
 @perRequest('admin')
 @service(IRefundServiceToken, singleton())
 class RefundService {
-  constructor(@inject(by(IOrderRepositoryToken)) private readonly orders: OrderRepository) {}
+  constructor(@inject(required(IOrderRepositoryToken)) private readonly orders: OrderRepository) {}
 
   refund(orderId: string): void {
     this.orders.orders = this.orders.orders.filter((o) => o.id !== orderId);
@@ -5591,7 +5594,7 @@ describe('Express/Next per-request scope', () => {
 
 ```typescript
 import 'reflect-metadata';
-import { bindTo, Container, inject, register, Registration as R, select, singleton, by } from 'ts-ioc-container';
+import { bindTo, Container, inject, register, Registration as R, select, singleton, required } from 'ts-ioc-container';
 
 /**
  * Frontend Widget - Page Scope with Lazy Dependency
@@ -5616,7 +5619,7 @@ class FeatureFlags {
 
 class Widget {
   constructor(
-    @inject(by(select.token('FeatureFlags').lazy()))
+    @inject(required(select.token('FeatureFlags').lazy()))
     public flags: FeatureFlags,
   ) {}
 }
@@ -5669,7 +5672,7 @@ describe('Frontend widget/page scope with lazy dependency', () => {
 
 ```typescript
 import 'reflect-metadata';
-import { Container, inject, register, Registration as R, singleton, by } from 'ts-ioc-container';
+import { Container, inject, register, Registration as R, singleton, required } from 'ts-ioc-container';
 
 /**
  * Background Worker - Singleton Client, Transient Jobs
@@ -5694,7 +5697,7 @@ class QueueClient {
 class JobHandler {
   readonly result: string;
 
-  constructor(@inject(by('QueueClient')) private queue: QueueClient) {
+  constructor(@inject(required('QueueClient')) private queue: QueueClient) {
     this.result = this.queue.dequeue();
   }
 }

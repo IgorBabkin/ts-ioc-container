@@ -1,12 +1,12 @@
 import 'reflect-metadata';
-import { Container, inject, ProxyRegistry, resolveArgs, Registration as R, SingleToken, by } from '../../lib';
+import { Container, inject, ProxyRegistry, resolveArgs, Registration as R, SingleToken, required } from '../../lib';
 
 const GreetingToken = new SingleToken<string>('greeting');
 
 class Service {
-  constructor(@inject(by(GreetingToken)) public greeting: string) {}
+  constructor(@inject(required(GreetingToken)) public greeting: string) {}
 
-  greet(@inject(by(GreetingToken)) other?: string) {
+  greet(@inject(required(GreetingToken)) other?: string) {
     return other;
   }
 }

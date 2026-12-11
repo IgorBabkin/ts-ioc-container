@@ -10,7 +10,7 @@ import {
   register,
   Registration as R,
   singleton,
-  by,
+  required,
 } from '../../lib';
 
 /**
@@ -53,7 +53,7 @@ describe('lazy registerPipe', () => {
     // Analytics service - expensive, but only used occasionally
     @register(bindTo('AnalyticsService'), lazy(), singleton())
     class AnalyticsService {
-      constructor(@inject(by('DatabasePool')) private db: DatabasePool) {
+      constructor(@inject(required('DatabasePool')) private db: DatabasePool) {
         initLog.push('AnalyticsService initialized');
       }
 
@@ -68,7 +68,7 @@ describe('lazy registerPipe', () => {
 
     // Application service - always used
     class AppService {
-      constructor(@inject(by('AnalyticsService')) public analytics: AnalyticsService) {
+      constructor(@inject(required('AnalyticsService')) public analytics: AnalyticsService) {
         initLog.push('AppService initialized');
       }
 
@@ -165,8 +165,8 @@ describe('lazy registerPipe', () => {
     // Notification service - uses email and SMS, but maybe not both
     class NotificationService {
       constructor(
-        @inject(by('EmailService')) public email: EmailService,
-        @inject(by('SmsService')) public sms: SmsService,
+        @inject(required('EmailService')) public email: EmailService,
+        @inject(required('SmsService')) public sms: SmsService,
       ) {
         initLog.push('NotificationService initialized');
       }
@@ -258,7 +258,7 @@ describe('lazy registerPipe', () => {
     }
 
     class ApiService {
-      constructor(@inject(by('CacheService')) private cache: CacheService) {
+      constructor(@inject(required('CacheService')) private cache: CacheService) {
         initLog.push('ApiService initialized');
       }
 
@@ -376,8 +376,8 @@ describe('lazy registerPipe', () => {
 
     class Application {
       constructor(
-        @inject(by('FeatureFlagService')) private flags: FeatureFlagService,
-        @inject(by('PremiumFeature')) private premium: PremiumFeature,
+        @inject(required('FeatureFlagService')) private flags: FeatureFlagService,
+        @inject(required('PremiumFeature')) private premium: PremiumFeature,
       ) {
         initLog.push('Application initialized');
       }

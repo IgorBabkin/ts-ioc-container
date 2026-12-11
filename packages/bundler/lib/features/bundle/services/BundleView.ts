@@ -1,4 +1,4 @@
-import { by, inject, register, SingleToken } from 'ts-ioc-container';
+import { required, inject, register, SingleToken } from 'ts-ioc-container';
 import { type IRenderService, IRenderServiceKey } from '../../../services/HandlebarsRenderService';
 import type { DiscoveredClass } from '../domain/scan';
 
@@ -40,7 +40,7 @@ export const IBundleViewKey = new SingleToken<IBundleView>('IBundleView');
 
 @register(IBundleViewKey)
 export class BundleView implements IBundleView {
-  constructor(@inject(by(IRenderServiceKey)) private readonly renderer: IRenderService) {}
+  constructor(@inject(required(IRenderServiceKey)) private readonly renderer: IRenderService) {}
 
   /**
    * @throws {Error} when the bundle protocol is not registered.

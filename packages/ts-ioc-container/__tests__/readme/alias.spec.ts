@@ -8,7 +8,7 @@ import {
   Registration as R,
   scope,
   select as s,
-  by,
+  required,
 } from '../../lib';
 
 /**
@@ -64,7 +64,7 @@ describe('alias', () => {
     // NotificationManager broadcasts to ALL registered channels
     class NotificationManager {
       constructor(
-        @inject(by(s.alias(INotificationChannel)))
+        @inject(required(s.alias(INotificationChannel)))
         private channels: INotificationChannel[],
       ) {}
 

@@ -6,7 +6,7 @@ import {
   appendArgsFn,
   argsFn,
   argToToken,
-  by,
+  required,
   Container,
   inject,
   register,
@@ -102,7 +102,7 @@ describe('inject helpers', () => {
     });
   });
 
-  describe('by(target)', () => {
+  describe('required(target)', () => {
     class Config {
       constructor(@inject(arg(0)) readonly env: string = 'default') {}
     }
@@ -111,7 +111,7 @@ describe('inject helpers', () => {
 
     it('resolves a token from the scope', () => {
       class Service {
-        constructor(@inject(by(ConfigToken)) public config: Config) {}
+        constructor(@inject(required(ConfigToken)) public config: Config) {}
       }
 
       const container = createContainer()
@@ -123,7 +123,7 @@ describe('inject helpers', () => {
 
     it('resolves a dependency key from the scope', () => {
       class Service {
-        constructor(@inject(by('Config')) public config: Config) {}
+        constructor(@inject(required('Config')) public config: Config) {}
       }
 
       const container = createContainer()
@@ -135,7 +135,7 @@ describe('inject helpers', () => {
 
     it('resolves a class from the scope', () => {
       class Service {
-        constructor(@inject(by(Config)) public config: Config) {}
+        constructor(@inject(required(Config)) public config: Config) {}
       }
 
       const container = createContainer().addRegistration(R.fromClass(Service));
@@ -145,7 +145,7 @@ describe('inject helpers', () => {
 
     it('forwards the runtime args of the class being constructed', () => {
       class Service {
-        constructor(@inject(by(ConfigToken)) public config: Config) {}
+        constructor(@inject(required(ConfigToken)) public config: Config) {}
       }
 
       const container = createContainer()
@@ -157,7 +157,7 @@ describe('inject helpers', () => {
 
     it('composes with pipe', () => {
       class Service {
-        constructor(@inject(pipe(by(ConfigToken), (config) => config.env)) public env: string) {}
+        constructor(@inject(pipe(required(ConfigToken), (config) => config.env)) public env: string) {}
       }
 
       const container = createContainer()
@@ -168,7 +168,7 @@ describe('inject helpers', () => {
     });
 
     it('rejects anything but a token, a key or a class', () => {
-      expect(() => by(42 as never)).toThrowError(UnsupportedTokenTypeError);
+      expect(() => required(42 as never)).toThrowError(UnsupportedTokenTypeError);
     });
   });
 
@@ -179,7 +179,7 @@ describe('inject helpers', () => {
       const ConfigToken = new SingleToken<Config>('Config');
 
       class Service {
-        constructor(@inject(by(ConfigToken)) public config: Config) {}
+        constructor(@inject(required(ConfigToken)) public config: Config) {}
       }
 
       const container = createContainer()
@@ -198,7 +198,7 @@ describe('inject helpers', () => {
 
       class Service {
         constructor(
-          @inject(pipe(by(ConfigToken), (config) => config.apiUrl))
+          @inject(pipe(required(ConfigToken), (config) => config.apiUrl))
           public apiUrl: string,
         ) {}
       }
@@ -219,7 +219,7 @@ describe('inject helpers', () => {
 
       class Service {
         constructor(
-          @inject(pipe(by(ConfigToken.args('https://other.com')), (c) => c.apiUrl))
+          @inject(pipe(required(ConfigToken.args('https://other.com')), (c) => c.apiUrl))
           public apiUrl: string,
         ) {}
       }
@@ -248,7 +248,7 @@ describe('inject helpers', () => {
 
       class Service {
         constructor(
-          @inject(pipe(by<string>('Greeting'), trim(), upper(), exclaim()))
+          @inject(pipe(required<string>('Greeting'), trim(), upper(), exclaim()))
           public greeting: string,
         ) {}
       }
@@ -268,7 +268,7 @@ describe('inject helpers', () => {
       };
 
       class Service {
-        constructor(@inject(pipe(by<string>('Greeting'), count())) public greeting: string) {}
+        constructor(@inject(pipe(required<string>('Greeting'), count())) public greeting: string) {}
       }
 
       const container = createContainer()

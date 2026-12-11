@@ -49,7 +49,7 @@ import 'reflect-metadata'; // first line of the entrypoint
 ### Register a class and inject it by token
 
 ```typescript
-import { by, Container, inject, register, Registration as R, scope, singleton, SingleToken } from 'ts-ioc-container';
+import { required, Container, inject, register, Registration as R, scope, singleton, SingleToken } from 'ts-ioc-container';
 
 interface ILogger {
   log(message: string): void;
@@ -62,7 +62,7 @@ class Logger implements ILogger {
 }
 
 class App {
-  constructor(@inject(by(ILoggerToken)) private logger: ILogger) {}
+  constructor(@inject(required(ILoggerToken)) private logger: ILogger) {}
 }
 
 const container = new Container({ tags: ['application'] }).addRegistration(R.fromClass(Logger));
@@ -76,7 +76,7 @@ const IRepositoryToken = new SingleToken<Repository>('IRepository');
 
 @register(IRepositoryToken, scope((s) => s.hasTag('request')), singleton())
 class Repository {
-  constructor(@inject(by(ILoggerToken)) readonly logger: ILogger) {}
+  constructor(@inject(required(ILoggerToken)) readonly logger: ILogger) {}
 }
 
 const app = new Container({ tags: ['application'] })
@@ -160,7 +160,7 @@ engines instead of editing the service.
 
 ```typescript
 import {
-  by,
+  required,
   decorate,
   GroupAliasToken,
   type IContainer,
@@ -190,7 +190,7 @@ const IMediatorToken = new SingleToken<IMediator>('IMediator');
 
 @register(IMediatorToken) // no scope(...): built in the scope that asks, with that scope's middleware
 class Mediator implements IMediator {
-  constructor(@inject(by(IMiddlewareToken)) private readonly middlewares: IMiddleware[]) {}
+  constructor(@inject(required(IMiddlewareToken)) private readonly middlewares: IMiddleware[]) {}
 
   send(call: MethodCall): Promise<unknown> {
     const chain = this.middlewares.filter((m) => m.match(call)).sort((a, b) => b.priority - a.priority);
@@ -251,8 +251,8 @@ per-scope middleware, is the "Mediator" recipe in `README.md`.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Constructor param is `undefined` | Params without `@inject` are never injected | Annotate every param: `@inject(by(Token))` |
-| TS error on `@inject(Token)` | `inject` takes one `InjectFn` | `@inject(by(Token))`, `@inject(by('Key'))`, `@inject(by(Class))` |
+| Constructor param is `undefined` | Params without `@inject` are never injected | Annotate every param: `@inject(required(Token))` |
+| TS error on `@inject(Token)` | `inject` takes one `InjectFn` | `@inject(required(Token))`, `@inject(required('Key'))`, `@inject(required(Class))` |
 | TS error on `container.resolve(Token)` | `container.resolve` takes a key or a class | `Token.resolve(container)` |
 | A "singleton" differs per request | A registration without `scope(...)` is copied into every child scope | Add `scope((s) => s.hasTag('application'))` |
 | `DependencyNotFoundError` from an outer scope | Outer scopes cannot resolve inner-scope-only dependencies | Register the dependency in the outer scope too, or move the consumer inward |
@@ -268,8 +268,10 @@ per-scope middleware, is the "Mediator" recipe in `README.md`.
 
 | Removed | Use instead |
 | --- | --- |
-| `@inject(Token)`, `@inject('Key')`, `@inject(Token, ...mappers)` | `@inject(by(Token))`, `@inject(pipe(by(Token), mapFn))` |
-| `toMappedToken` | `pipe(by(Token), ...mappers)` |
+| `@inject(Token)`, `@inject('Key')`, `@inject(Token, ...mappers)` | `@inject(required(Token))`, `@inject(pipe(required(Token), mapFn))` |
+| `toMappedToken` | `pipe(required(Token), ...mappers)` |
+| `by(Token)` | `required(Token)` — or `optional(Token)` to inject `null` when it is not found |
+| `by(optional(Token))`, `optional(Token).resolve(scope)` | `optional(Token)` is an `InjectFn`: `@inject(optional(Token))`, `optional(Token)({ scope })` |
 | `InjectFn` as `(scope, options)` | `({ scope, args }) => ...` — the scope is inside the options object |
 | `onConstruct`, `onDispose`, `onResolved` decorators from the library | Define your own: `const onConstruct = (fn: HookType) => hook('onConstruct', fn)` |
 | `OnConstructModule`, `OnDisposeModule`, `OnResolvedModule`, `resolved(...)` | Subscribe to `getInjector().onConstructed`, `scopeDisposed`, `registered` yourself |

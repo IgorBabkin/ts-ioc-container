@@ -13,7 +13,7 @@ import {
   toTask,
   type ExecutionContext,
   type HookAction,
-  by,
+  required,
 } from '../../lib';
 
 const execute: HookFn = (ctx) => {
@@ -62,7 +62,7 @@ describe('onConstruct', function () {
       connectionString = '';
 
       @onConstruct(execute)
-      connect(@inject(by('ConnectionString')) connectionString: string) {
+      connect(@inject(required('ConnectionString')) connectionString: string) {
         this.connectionString = connectionString;
         this.isConnected = true;
       }
@@ -140,7 +140,7 @@ describe('onConstruct', function () {
       }
 
       @onConstruct(executeAsync)
-      async connect(@inject(by('ConnectionString')) connectionString: string) {
+      async connect(@inject(required('ConnectionString')) connectionString: string) {
         await Promise.resolve();
         this.connectionString = connectionString;
         this.isConnected = true;

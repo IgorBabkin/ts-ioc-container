@@ -9,7 +9,7 @@ import {
   Registration as R,
   SingleToken,
   singleton,
-  by,
+  required,
 } from '../../lib';
 
 /**
@@ -162,11 +162,11 @@ describe('IProvider', function () {
     class App {
       constructor(
         // Inject EntityManager configured for Users
-        @inject(by(withRepository(UserRepositoryToken)))
+        @inject(required(withRepository(UserRepositoryToken)))
         public userManager: EntityManager,
 
         // Inject EntityManager configured for Todos
-        @inject(by(withRepository(TodoRepositoryToken)))
+        @inject(required(withRepository(TodoRepositoryToken)))
         public todoManager: EntityManager,
       ) {}
     }

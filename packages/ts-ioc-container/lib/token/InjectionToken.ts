@@ -44,7 +44,7 @@ export abstract class InjectionToken<T = any> {
   /**
    * A new token that starts resolving from the parent of the scope it is
    * resolved with, so a scope can reach the implementation it overrides -
-   * `@inject(by(IErrorHandlerToken.skipThisScope()))` hands a request-scope
+   * `@inject(required(IErrorHandlerToken.skipThisScope()))` hands a request-scope
    * handler the application one. Chain it to skip more scopes.
    */
   abstract skipThisScope(): InjectionToken<T>;

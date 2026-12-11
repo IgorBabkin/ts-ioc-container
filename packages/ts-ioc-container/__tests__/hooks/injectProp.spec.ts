@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { HookCollector, Container, hook, injectProp, pipe, Registration as R, by } from '../../lib';
+import { HookCollector, Container, hook, injectProp, pipe, Registration as R, required } from '../../lib';
 import { perform, runSync } from './runners';
 
 describe('injectProp(fn)', () => {
@@ -12,7 +12,7 @@ describe('injectProp(fn)', () => {
 
   it('assigns whatever the function returns', () => {
     class ViewModel {
-      @hook('onInit', injectProp(by('Greeting')))
+      @hook('onInit', injectProp(required('Greeting')))
       greeting!: string;
     }
 
@@ -27,7 +27,7 @@ describe('injectProp(fn)', () => {
     const exclaim = () => (value: string) => `${value}!`;
 
     class ViewModel {
-      @hook('onInit', injectProp(pipe(by<string>('Greeting'), trim(), upper(), exclaim())))
+      @hook('onInit', injectProp(pipe(required<string>('Greeting'), trim(), upper(), exclaim())))
       greeting!: string;
     }
 
@@ -42,7 +42,7 @@ describe('injectProp(fn)', () => {
     }
 
     class ViewModel {
-      @hook('onInit', injectProp(pipe(by(Config), (config) => config.apiUrl)))
+      @hook('onInit', injectProp(pipe(required(Config), (config) => config.apiUrl)))
       apiUrl!: string;
     }
 

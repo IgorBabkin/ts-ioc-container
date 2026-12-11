@@ -1,4 +1,4 @@
-import { by, inject, register, singleton } from 'ts-ioc-container';
+import { required, inject, register, singleton } from 'ts-ioc-container';
 import { type IErrorHandler, IErrorHandlerKey } from '../cli/IErrorHandler';
 import { type ILogger, ILoggerKey } from '../services/ConsoleLogger';
 import { TicError } from './DomainException';
@@ -9,7 +9,7 @@ import { TicError } from './DomainException';
  */
 @register(IErrorHandlerKey, singleton())
 export class ExceptionHandler implements IErrorHandler {
-  constructor(@inject(by(ILoggerKey)) private readonly logger: ILogger) {}
+  constructor(@inject(required(ILoggerKey)) private readonly logger: ILogger) {}
 
   handleError(error: unknown): number {
     if (error instanceof TicError) this.logger.error(error.message);

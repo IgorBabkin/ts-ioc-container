@@ -15,7 +15,7 @@ import { toToken } from './token/toToken';
  *
  * @example
  * class Handler {
- *   constructor(@inject(by(select.scope.current)) private scope: IContainer) {}
+ *   constructor(@inject(required(select.scope.current)) private scope: IContainer) {}
  * }
  */
 export const select = {

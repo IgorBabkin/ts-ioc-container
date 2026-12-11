@@ -43,7 +43,7 @@ export const getParamTags = (target: object, parameterIndex: number): Set<string
  *
  * ```typescript
  * const fromConfig = <T>(key: string, map: MapFn<IConfig, T>) =>
- *   createComposeParameterDecorator(inject(pipe(by(ConfigToken), map)), addParamLabel('config', key));
+ *   createComposeParameterDecorator(inject(pipe(required(ConfigToken), map)), addParamLabel('config', key));
  * ```
  *
  * Decorators are applied bottom-up, exactly as stacking them would be, so

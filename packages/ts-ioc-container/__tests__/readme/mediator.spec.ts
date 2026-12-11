@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import {
   addMethodMeta,
   addMethodTag,
-  by,
+  required,
   Container,
   decorate,
   getMethodMeta,
@@ -70,7 +70,7 @@ const IMediatorToken = new SingleToken<IMediator>('IMediator');
 // middleware list it receives is that scope's.
 @register(IMediatorToken)
 class Mediator implements IMediator {
-  constructor(@inject(by(IMiddlewareToken)) private readonly middlewares: IMiddleware[]) {}
+  constructor(@inject(required(IMiddlewareToken)) private readonly middlewares: IMiddleware[]) {}
 
   send(call: MethodCall): Promise<unknown> {
     const chain = this.middlewares.filter((m) => m.match(call)).sort((a, b) => b.priority - a.priority);
@@ -131,7 +131,7 @@ class AuditLog {
 class LoggingMiddleware implements IMiddleware {
   readonly priority = 100;
 
-  constructor(@inject(by(IAuditLogToken)) private readonly audit: AuditLog) {}
+  constructor(@inject(required(IAuditLogToken)) private readonly audit: AuditLog) {}
 
   match(): boolean {
     return true;
@@ -156,7 +156,7 @@ class LoggingMiddleware implements IMiddleware {
 class AuthorizationMiddleware implements IMiddleware {
   readonly priority = 50;
 
-  constructor(@inject(by(ICurrentUserToken)) private readonly user: ICurrentUser) {}
+  constructor(@inject(required(ICurrentUserToken)) private readonly user: ICurrentUser) {}
 
   match({ target, method }: MethodCall): boolean {
     return getMethodMeta('requiresRole', target, method) !== undefined;

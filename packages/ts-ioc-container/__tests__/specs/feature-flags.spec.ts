@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { It, Mock, Times } from 'moq.ts';
 import {
   arg,
-  by,
+  required,
   Container,
   DependencyNotFoundError,
   type FeatureContext,
@@ -127,7 +127,7 @@ describe('Spec: feature flags', () => {
 
     it('keeps the consumer unaware of the flag', () => {
       class CheckoutPage {
-        constructor(@inject(by(CheckoutButtonToken)) readonly button: IButton) {}
+        constructor(@inject(required(CheckoutButtonToken)) readonly button: IButton) {}
       }
       const app = withButtons(createApp(serving(() => ({ name: 'blue', enabled: true }))));
 

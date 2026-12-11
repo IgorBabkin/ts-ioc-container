@@ -9,7 +9,7 @@ import {
   Registration as R,
   select as s,
   singleton,
-  by,
+  required,
 } from '../../lib';
 
 /**
@@ -55,7 +55,7 @@ describe('Decorator Pattern', () => {
   class LoggingRepository implements IRepository {
     constructor(
       @inject(arg(0)) private repository: IRepository,
-      @inject(by(s.token('Logger').lazy())) private logger: Logger,
+      @inject(required(s.token('Logger').lazy())) private logger: Logger,
     ) {}
 
     async save(item: Todo): Promise<void> {
@@ -79,7 +79,7 @@ describe('Decorator Pattern', () => {
   }
 
   class App {
-    constructor(@inject(by('IRepository')) public repository: IRepository) {}
+    constructor(@inject(required('IRepository')) public repository: IRepository) {}
 
     async run() {
       await this.repository.save({ id: '1', text: 'Buy groceries' });

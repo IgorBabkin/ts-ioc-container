@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { by, inject, register, SingleToken } from 'ts-ioc-container';
+import { required, inject, register, SingleToken } from 'ts-ioc-container';
 import { type IFileSystemService, IFileSystemServiceKey } from '../../../services/NodeFileSystemService';
 import { TicConfigError } from '../../../exceptions/DomainException';
 import type { BundleConfig } from '../BuildConfig';
@@ -50,8 +50,8 @@ export const IBundleServiceKey = new SingleToken<IBundleService>('IBundleService
 @register(IBundleServiceKey)
 export class BundleService implements IBundleService {
   constructor(
-    @inject(by(IFileSystemServiceKey)) private readonly fs: IFileSystemService,
-    @inject(by(IBundleViewKey)) private readonly view: IBundleView,
+    @inject(required(IFileSystemServiceKey)) private readonly fs: IFileSystemService,
+    @inject(required(IBundleViewKey)) private readonly view: IBundleView,
   ) {}
 
   /**

@@ -8,7 +8,7 @@ import {
   Registration as R,
   singleton,
   SingleToken,
-  by,
+  required,
 } from '../../lib';
 
 interface IUserRepository {
@@ -25,7 +25,7 @@ class UserRepository implements IUserRepository {
 }
 
 class UserService {
-  constructor(@inject(by(IUserRepositoryKey)) public repository: IUserRepository) {}
+  constructor(@inject(required(IUserRepositoryKey)) public repository: IUserRepository) {}
 }
 
 describe('Token Runtime Arguments', function () {

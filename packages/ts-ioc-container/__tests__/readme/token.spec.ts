@@ -1,4 +1,4 @@
-import { bindTo, SingleToken, Container, inject, register, Registration as R, by } from '../../lib';
+import { bindTo, SingleToken, Container, inject, register, Registration as R, required } from '../../lib';
 
 /**
  * User Management Domain - Type-Safe Tokens
@@ -30,7 +30,7 @@ class Logger implements ILogger {
 
 class App {
   // Token provides type safety - logger is guaranteed to be ILogger
-  constructor(@inject(by(ILoggerToken)) public logger: ILogger) {}
+  constructor(@inject(required(ILoggerToken)) public logger: ILogger) {}
 }
 
 describe('SingleToken', function () {

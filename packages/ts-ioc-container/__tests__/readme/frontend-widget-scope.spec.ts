@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { bindTo, Container, inject, register, Registration as R, select, singleton, by } from '../../lib';
+import { bindTo, Container, inject, register, Registration as R, select, singleton, required } from '../../lib';
 
 /**
  * Frontend Widget - Page Scope with Lazy Dependency
@@ -24,7 +24,7 @@ class FeatureFlags {
 
 class Widget {
   constructor(
-    @inject(by(select.token('FeatureFlags').lazy()))
+    @inject(required(select.token('FeatureFlags').lazy()))
     public flags: FeatureFlags,
   ) {}
 }
