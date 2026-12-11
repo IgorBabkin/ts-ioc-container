@@ -7,6 +7,7 @@ import { InjectFn } from '../hooks/hook';
 import { type DependencyKey } from '../container/IContainer';
 import { type InjectionToken } from '../token/InjectionToken';
 import { toToken } from '../token/toToken';
+import { DependencyNotFoundError } from '../errors/DependencyNotFoundError';
 
 /**
  * The default injector: builds a class by calling each constructor parameter's
@@ -37,8 +38,8 @@ const hookMetaKey = (methodName = 'constructor') => `inject:${methodName}`;
  * @example
  * class App {
  *   constructor(
- *     @inject(by(ILoggerToken)) private logger: ILogger,
- *     @inject(pipe(by(ConfigToken), (c) => c.apiUrl)) private apiUrl: string,
+ *     @inject(required(ILoggerToken)) private logger: ILogger,
+ *     @inject(pipe(required(ConfigToken), (c) => c.apiUrl)) private apiUrl: string,
  *     @inject(arg(0)) private tenantId: string,
  *   ) {}
  * }
@@ -53,14 +54,51 @@ export function inject<T>(fn: InjectFn<T>): ParameterDecorator {
  * The `InjectFn` which resolves `target` - an `InjectionToken`, a `DependencyKey`
  * or a class - from the scope, handing it the runtime args of the class being
  * constructed (see "Runtime args flow through tokens" in the README) and the
- * `lazy` flag: `@inject(by(Token))`, `@inject(by('key'))`, `@inject(by(Logger))`.
- * Being a function, it composes: `pipe(by(Config), (c) => c.apiUrl)`.
+ * `lazy` flag: `@inject(required(Token))`, `@inject(required('key'))`,
+ * `@inject(required(Logger))`. Being a function, it composes:
+ * `pipe(required(Config), (c) => c.apiUrl)`. {@link optional} is the form which
+ * injects `null` instead of throwing when the dependency is not found.
  *
  * @throws {UnsupportedTokenTypeError} when `target` is none of the three.
+ * @throws {DependencyNotFoundError} (when the returned function is called) if the dependency is not found.
  */
-export const by = <T>(target: InjectionToken<T> | DependencyKey | constructor<T>): InjectFn<T> => {
+export const required = <T>(target: InjectionToken<T> | DependencyKey | constructor<T>): InjectFn<T> => {
   const token = toToken(target);
   return ({ scope, ...options }) => token.resolve(scope, options);
+};
+
+/**
+ * The `InjectFn` which resolves `target` as {@link required} does, but injects
+ * `null` instead of throwing `DependencyNotFoundError` when the dependency is not
+ * found: not registered, not visible from the scope, or (after `skipThisScope()`)
+ * there is no parent scope. Any other error still throws. Runtime args are
+ * forwarded as `required(...)` forwards them.
+ *
+ * A `DependencyNotFoundError` raised while building a dependency that was found
+ * (its own dependency is missing) also injects `null`. A lazy target resolves a
+ * proxy, so nothing is found or missing until it is used.
+ *
+ * @example
+ * @register(IErrorHandlerToken)
+ * class ErrorHandler implements IErrorHandler {
+ *   // each scope's handler links to its parent's, ending in null at the root
+ *   constructor(@inject(optional(IErrorHandlerToken.skipThisScope())) private parent: IErrorHandler | null) {}
+ * }
+ *
+ * @throws {UnsupportedTokenTypeError} when `target` is not a token, a `DependencyKey` or a class.
+ */
+export const optional = <T>(target: InjectionToken<T> | DependencyKey | constructor<T>): InjectFn<T | null> => {
+  const resolve = required(target);
+  return (options) => {
+    try {
+      return resolve(options);
+    } catch (e) {
+      if (e instanceof DependencyNotFoundError) {
+        return null;
+      }
+      throw e;
+    }
+  };
 };
 
 /**

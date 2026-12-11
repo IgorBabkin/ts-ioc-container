@@ -14,7 +14,7 @@ import {
   SimpleInjector,
   SingleToken,
   toGroupAlias,
-  by,
+  required,
 } from '../../lib';
 import type { ProviderOptions } from '../../lib/provider/IProvider';
 import type { constructor } from '../../lib/utils/basic';
@@ -27,7 +27,7 @@ describe('Spec: injector strategies', () => {
 
     class Controller {
       constructor(
-        @inject(by('Logger')) readonly logger: Logger,
+        @inject(required('Logger')) readonly logger: Logger,
         @inject(arg(0)) readonly id: number,
         @inject(argsFn((value) => typeof value === 'string')) readonly tenant: string,
         @inject(args) readonly allArgs: unknown[],
@@ -78,9 +78,9 @@ describe('Spec: injector strategies', () => {
 
     class Controller {
       constructor(
-        @inject(by(LoggerToken)) readonly viaToken: Logger,
-        @inject(by('Logger')) readonly viaKey: Logger,
-        @inject(by(Logger)) readonly viaClass: Logger,
+        @inject(required(LoggerToken)) readonly viaToken: Logger,
+        @inject(required('Logger')) readonly viaKey: Logger,
+        @inject(required(Logger)) readonly viaClass: Logger,
       ) {}
     }
 
@@ -93,7 +93,7 @@ describe('Spec: injector strategies', () => {
     expect(controller.viaToken).toBeInstanceOf(Logger);
     expect(controller.viaKey).toBeInstanceOf(Logger);
     expect(controller.viaClass).toBeInstanceOf(Logger);
-    // `by` forwards the runtime args of the class being constructed
+    // `required` forwards the runtime args of the class being constructed
     expect([controller.viaToken.level, controller.viaKey.level, controller.viaClass.level]).toEqual([
       'debug',
       'debug',
@@ -110,7 +110,7 @@ describe('Spec: injector strategies', () => {
 
     class ApiClient {
       constructor(
-        @inject(pipe(by(Config), (config) => config.apiUrl, stripTrailingSlash))
+        @inject(pipe(required(Config), (config) => config.apiUrl, stripTrailingSlash))
         readonly apiUrl: string,
       ) {}
     }
@@ -127,7 +127,7 @@ describe('Spec: injector strategies', () => {
 
     class Controller {
       constructor(
-        @inject(by('Logger')) readonly logger: Logger,
+        @inject(required('Logger')) readonly logger: Logger,
         readonly unannotated?: string,
       ) {}
     }

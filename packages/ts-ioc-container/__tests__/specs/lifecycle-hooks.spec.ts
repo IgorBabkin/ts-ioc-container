@@ -18,7 +18,7 @@ import {
   parallel,
   sequential,
   HookCollector,
-  by,
+  required,
 } from '../../lib';
 import { OnConstructModule, OnDisposeModule, OnResolvedModule } from '../hooks/modules';
 import { perform, runSequential, runSync } from '../hooks/runners';
@@ -281,7 +281,7 @@ describe('Spec: lifecycle hooks', () => {
     }
 
     class Service {
-      @onConstruct(injectProp(by('Logger')))
+      @onConstruct(injectProp(required('Logger')))
       logger!: Logger;
     }
 
@@ -448,14 +448,14 @@ describe('Spec: lifecycle hooks', () => {
       calls: string[] = [];
 
       @hook('sync', invoke)
-      start(@inject(by('prefix')) prefix: string): void {
+      start(@inject(required('prefix')) prefix: string): void {
         this.calls.push(`${prefix}:sync`);
       }
 
       @hook('async', async (context) => {
         context.invokeMethod();
       })
-      stop(@inject(by('prefix')) prefix: string): void {
+      stop(@inject(required('prefix')) prefix: string): void {
         this.calls.push(`${prefix}:async`);
       }
     }

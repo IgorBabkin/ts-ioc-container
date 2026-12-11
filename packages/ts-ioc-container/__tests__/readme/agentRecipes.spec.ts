@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import {
   arg,
-  by,
+  required,
   Container,
   DependencyNotFoundError,
   hook,
@@ -39,7 +39,7 @@ describe('AGENTS.md recipes', () => {
 
   it('registers a singleton and injects it by token', () => {
     class App {
-      constructor(@inject(by(ILoggerToken)) readonly logger: ILogger) {}
+      constructor(@inject(required(ILoggerToken)) readonly logger: ILogger) {}
     }
 
     const container = new Container({ tags: ['application'] }).addRegistration(R.fromClass(Logger));
@@ -54,7 +54,7 @@ describe('AGENTS.md recipes', () => {
 
     @register(IRepositoryToken, scope((s) => s.hasTag('request')), singleton())
     class Repository {
-      constructor(@inject(by(ILoggerToken)) readonly logger: ILogger) {}
+      constructor(@inject(required(ILoggerToken)) readonly logger: ILogger) {}
     }
 
     const app = new Container({ tags: ['application'] })
@@ -146,7 +146,7 @@ describe('AGENTS.md recipes', () => {
 
     it('rejects a bare token in @inject at compile time', () => {
       class App {
-        // @ts-expect-error inject takes one InjectFn: wrap the token with by(...)
+        // @ts-expect-error inject takes one InjectFn: wrap the token with required(...)
         constructor(@inject(ILoggerToken) readonly logger: ILogger) {}
       }
 

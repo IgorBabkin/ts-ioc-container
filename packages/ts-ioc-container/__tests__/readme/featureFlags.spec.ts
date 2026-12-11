@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import {
-  by,
+  required,
   Container,
   type FeatureContext,
   type FeatureVariant,
@@ -87,8 +87,8 @@ class GreenButton implements ICheckoutButton {
 
 class CheckoutPage {
   constructor(
-    @inject(by(PaymentGatewayToken)) private readonly gateway: IPaymentGateway,
-    @inject(by(CheckoutButtonToken)) private readonly button: ICheckoutButton,
+    @inject(required(PaymentGatewayToken)) private readonly gateway: IPaymentGateway,
+    @inject(required(CheckoutButtonToken)) private readonly button: ICheckoutButton,
   ) {}
 
   render(amount: number) {

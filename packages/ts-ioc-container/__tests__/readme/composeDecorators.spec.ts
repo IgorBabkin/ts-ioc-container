@@ -5,7 +5,7 @@ import {
   createComposeParameterDecorator,
   getClassMeta,
   inject,
-  by,
+  required,
   addParamLabel,
   getParamLabels,
   register,
@@ -59,7 +59,10 @@ describe('composing decorators', () => {
     const ConfigToken = new SingleToken<{ apiUrl: string }>('IConfig');
 
     // @inject plus a label describing where the value came from
-    const fromConfig = createComposeParameterDecorator(inject(by(ConfigToken)), addParamLabel('source', 'config'));
+    const fromConfig = createComposeParameterDecorator(
+      inject(required(ConfigToken)),
+      addParamLabel('source', 'config'),
+    );
 
     class ApiClient {
       constructor(@fromConfig public config: { apiUrl: string }) {}

@@ -35,6 +35,7 @@ is left intact so the historical reasoning remains discoverable.
 | 0022 | [Registration discovery happens at build time, outside the container](0022-build-time-registration-discovery.md) | Proposed |
 | 0023 | [The bundler CLI is built on the container, like `release-monorepo-semantically`](0023-bundler-cli-framework.md) | Proposed |
 | 0024 | [Auto-resolve is a module over an alias, not a core flag](0024-auto-resolve-is-a-module-over-an-alias.md) | Accepted |
+| 0025 | [`required` and `optional` are sibling `InjectFn`s](0025-required-and-optional-inject-functions.md) | Accepted |
 
 ## Adding a new ADR
 

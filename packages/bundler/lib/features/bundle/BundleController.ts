@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { by, inject, invoke, pipe, register } from 'ts-ioc-container';
+import { required, inject, invoke, pipe, register } from 'ts-ioc-container';
 import { z } from 'zod';
 import { commandArgs, onDefault, parseOptions, validate } from '../../cli';
 import { type CliIo, CliIoKey } from '../../domain/CliIo';
@@ -45,11 +45,11 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 @register('build')
 export class BundleController {
   constructor(
-    @inject(by(CliIoKey)) private readonly io: CliIo,
-    @inject(by(ITicConfigServiceKey)) private readonly configService: ITicConfigService,
-    @inject(by(IBundleServiceKey)) private readonly bundleService: IBundleService,
-    @inject(by(IOutputServiceKey)) private readonly output: IOutputService,
-    @inject(by(ILoggerKey)) private readonly logger: ILogger,
+    @inject(required(CliIoKey)) private readonly io: CliIo,
+    @inject(required(ITicConfigServiceKey)) private readonly configService: ITicConfigService,
+    @inject(required(IBundleServiceKey)) private readonly bundleService: IBundleService,
+    @inject(required(IOutputServiceKey)) private readonly output: IOutputService,
+    @inject(required(ILoggerKey)) private readonly logger: ILogger,
   ) {}
 
   /**

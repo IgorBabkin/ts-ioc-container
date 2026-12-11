@@ -10,7 +10,7 @@ import {
   scope,
   select,
   singleton,
-  by,
+  required,
 } from '../../lib';
 
 /**
@@ -71,7 +71,7 @@ describe('Scopes', function () {
     // RequestHandler can create a transaction scope for database operations
     class RequestHandler {
       constructor(
-        @inject(by(select.scope.create({ tags: ['transaction'] })))
+        @inject(required(select.scope.create({ tags: ['transaction'] })))
         public transactionScope: IContainer,
       ) {}
 

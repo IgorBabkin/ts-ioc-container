@@ -1,4 +1,4 @@
-import { by, inject, register, SingleToken } from 'ts-ioc-container';
+import { required, inject, register, SingleToken } from 'ts-ioc-container';
 import { type CliIo, CliIoKey } from '../domain/CliIo';
 
 /**
@@ -18,7 +18,7 @@ export const ILoggerKey = new SingleToken<ILogger>('ILogger');
 
 @register(ILoggerKey)
 export class ConsoleLogger implements ILogger {
-  constructor(@inject(by(CliIoKey)) private readonly io: CliIo) {}
+  constructor(@inject(required(CliIoKey)) private readonly io: CliIo) {}
 
   info(message: string): void {
     this.io.stderr(message);

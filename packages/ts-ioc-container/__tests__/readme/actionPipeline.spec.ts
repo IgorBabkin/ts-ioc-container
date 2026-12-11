@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import {
-  by,
+  required,
   Container,
   decorate,
   getHooks,
@@ -121,7 +121,7 @@ const IStationsControllerToken = new SingleToken<StationsController>('IStationsC
 
 @register(IStationsControllerToken, actions())
 class StationsController {
-  constructor(@inject(by(IStationServiceToken)) private readonly stations: IStationService) {}
+  constructor(@inject(required(IStationServiceToken)) private readonly stations: IStationService) {}
 
   @action(
     requireState(IConnectionToken, (c) => c.online, 'Station is offline.'),

@@ -1,10 +1,10 @@
 import {
-  by,
   Container,
   inject,
   optional,
   register,
   Registration,
+  required,
   SingleAliasToken,
   SingleToken,
   toGroupAlias,
@@ -18,7 +18,7 @@ const IErrorHandlerToken = new SingleToken<IErrorHandler>('IErrorHandler');
 
 @register(IErrorHandlerToken)
 class ErrorHandler implements IErrorHandler {
-  constructor(@inject(by(optional(IErrorHandlerToken.skipThisScope()))) private parent: IErrorHandler | null) {}
+  constructor(@inject(optional(IErrorHandlerToken.skipThisScope())) private parent: IErrorHandler | null) {}
 
   handle(e: Error): string[] {
     return ['handled', ...(this.parent?.handle(e) ?? [])];
@@ -39,65 +39,67 @@ describe('optional(...)', () => {
     ]);
   });
 
-  it('resolves null when the key is not registered', () => {
+  it('injects null when the key is not registered', () => {
     const token = new SingleToken<string>('missing');
+    const scope = new Container();
 
-    expect(optional(token).resolve(new Container())).toBeNull();
-    expect(optional<string>('missing').resolve(new Container())).toBeNull();
+    expect(optional(token)({ scope })).toBeNull();
+    expect(optional<string>('missing')({ scope })).toBeNull();
   });
 
-  it('keeps the original token throwing', () => {
+  it('leaves required(...) of the same token throwing', () => {
     const token = new SingleToken<string>('missing');
-    optional(token);
+    const scope = new Container();
+    optional(token)({ scope });
 
-    expect(() => token.resolve(new Container())).toThrow();
+    expect(() => required(token)({ scope })).toThrow();
   });
 
-  it('resolves the dependency when it is found, forwarding args', () => {
+  it('injects the dependency when it is found, forwarding args', () => {
     const EchoToken = new SingleToken<string>('Echo');
-    const container = new Container().addRegistration(
+    const scope = new Container().addRegistration(
       Registration.fromFn(({ args = [] }) => args.join('-')).bindTo(EchoToken),
     );
 
-    expect(optional(EchoToken.args('b')).resolve(container, { args: ['a'] })).toBe('a-b');
+    expect(optional(EchoToken.args('b'))({ scope, args: ['a'] })).toBe('a-b');
   });
 
-  it('resolves null when the registration does not apply to the scope', () => {
+  it('injects null when the registration does not apply to the scope', () => {
     const RequestOnlyToken = new SingleToken<string>('RequestOnly');
-    const app = new Container({ tags: ['application'] }).addRegistration(
+    const scope = new Container({ tags: ['application'] }).addRegistration(
       Registration.fromValue('request')
         .bindTo(RequestOnlyToken)
         .when((s) => s.hasTag('request')),
     );
 
-    expect(optional(RequestOnlyToken).resolve(app)).toBeNull();
+    expect(optional(RequestOnlyToken)({ scope })).toBeNull();
   });
 
   it('rethrows any error other than DependencyNotFoundError', () => {
     const FailingToken = new SingleToken<string>('Failing');
-    const container = new Container().addRegistration(
+    const scope = new Container().addRegistration(
       Registration.fromFn((): string => {
         throw new TypeError('broken');
       }).bindTo(FailingToken),
     );
 
-    expect(() => optional(FailingToken).resolve(container)).toThrow(TypeError);
+    expect(() => optional(FailingToken)({ scope })).toThrow(TypeError);
   });
 
   it('works for alias tokens', () => {
-    expect(optional(new SingleAliasToken<string>('plugin')).resolve(new Container())).toBeNull();
-    expect(optional(toGroupAlias<string>('plugin')).resolve(new Container())).toEqual([]);
-  });
-});
+    const scope = new Container();
 
-describe('optional(...) with by(...)', () => {
+    expect(optional(new SingleAliasToken<string>('plugin'))({ scope })).toBeNull();
+    expect(optional(toGroupAlias<string>('plugin'))({ scope })).toEqual([]);
+  });
+
   it('injects null for a missing class dependency and the instance when present', () => {
     class Logger {}
     class App {
-      constructor(@inject(by(optional(Logger))) readonly logger: Logger | null) {}
+      constructor(@inject(optional(Logger)) readonly logger: Logger | null) {}
     }
     class StrictApp {
-      constructor(@inject(by(optional(new SingleToken<Logger>('ILogger')))) readonly logger: Logger | null) {}
+      constructor(@inject(optional(new SingleToken<Logger>('ILogger'))) readonly logger: Logger | null) {}
     }
     const container = new Container();
 

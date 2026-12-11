@@ -1,4 +1,13 @@
-import { bindTo, Container, inject, register, Registration as R, SingleAliasToken, toSingleAlias, by } from '../../lib';
+import {
+  bindTo,
+  Container,
+  inject,
+  register,
+  Registration as R,
+  SingleAliasToken,
+  toSingleAlias,
+  required,
+} from '../../lib';
 
 const ILoggerToken = new SingleAliasToken<ILogger>('ILogger');
 
@@ -21,7 +30,7 @@ class FileLogger implements ILogger {
 }
 
 class App {
-  constructor(@inject(by(ILoggerToken)) public logger: ILogger) {}
+  constructor(@inject(required(ILoggerToken)) public logger: ILogger) {}
 
   run() {
     this.logger.log('Hello'); // Uses one of the registered loggers

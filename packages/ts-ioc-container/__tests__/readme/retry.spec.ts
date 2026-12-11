@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import {
   addMethodTag,
-  by,
+  required,
   Container,
   decorate,
   getMethodTags,
@@ -104,7 +104,7 @@ const IChargingServiceToken = new SingleToken<ChargingService>('IChargingService
 class ChargingService {
   readonly started: string[] = [];
 
-  constructor(@inject(by(IConnectionToken)) private readonly connection: IConnection) {}
+  constructor(@inject(required(IConnectionToken)) private readonly connection: IConnection) {}
 
   @retryable()
   async startCharge(stationId: string): Promise<void> {

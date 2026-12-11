@@ -6,7 +6,7 @@ import { ProviderOptions } from '../provider/IProvider';
 
 /**
  * What `@inject(...)` and `injectProp(...)` take: a function of the resolution
- * context returning the value to inject. Usually built with `by(...)` or `arg(...)`.
+ * context returning the value to inject. Usually built with `required(...)` or `arg(...)`.
  */
 export type InjectFn<T = unknown> = (options: ProviderOptions) => T;
 

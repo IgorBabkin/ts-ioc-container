@@ -13,7 +13,7 @@ import {
   type ExecutionContext,
   type HookAction,
   type IContainerModule,
-  by,
+  required,
 } from '../../lib';
 
 const execute: HookFn = (ctx) => {
@@ -63,7 +63,7 @@ class LogsRepo {
 class Logger {
   private messages: string[] = [];
 
-  constructor(@inject(by('logsRepo')) private logsRepo: LogsRepo) {}
+  constructor(@inject(required('logsRepo')) private logsRepo: LogsRepo) {}
 
   log(message: string): void {
     this.messages.push(message);

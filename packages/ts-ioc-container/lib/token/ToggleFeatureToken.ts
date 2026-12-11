@@ -17,7 +17,7 @@ import { type FeatureContext, type IFeatureFlags } from '../feature/IFeatureFlag
  * class StripeGateway implements IPaymentGateway {}
  *
  * class Checkout {
- *   constructor(@inject(by(PaymentGatewayToken)) gateway: IPaymentGateway) {}
+ *   constructor(@inject(required(PaymentGatewayToken)) gateway: IPaymentGateway) {}
  * }
  */
 export class ToggleFeatureToken<T = any> extends MultiVariantFeatureToken<T, never> {

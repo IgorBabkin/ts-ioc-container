@@ -20,7 +20,7 @@ import {
   SingleToken,
   toGroupAlias,
   toSingleAlias,
-  by,
+  required,
 } from '../../lib';
 import { UnsupportedTokenTypeError } from '../../lib/errors/UnsupportedTokenTypeError';
 
@@ -108,7 +108,7 @@ describe('Spec: token-based injection', () => {
 
     class TenantService {
       constructor(
-        @inject(by(TenantRepositoryToken))
+        @inject(required(TenantRepositoryToken))
         readonly repository: TenantRepository,
       ) {}
     }

@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import {
-  by,
+  required,
   Container,
   GroupAliasToken,
   hasHooks,
@@ -57,8 +57,8 @@ const IErrorHandlerToken = new SingleToken<IErrorHandler>('IErrorHandler');
 @register(IErrorHandlerToken)
 class BubblingErrorHandler implements IErrorHandler {
   constructor(
-    @inject(by(select.scope.current)) private readonly scope: IContainer,
-    @inject(by(IControllerToken)) private readonly controllers: object[],
+    @inject(required(select.scope.current)) private readonly scope: IContainer,
+    @inject(required(IControllerToken)) private readonly controllers: object[],
   ) {}
 
   onError(error: unknown): void {
