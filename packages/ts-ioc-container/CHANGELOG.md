@@ -1,3 +1,15 @@
+# 77.1.0 (2026-12-11)
+
+  ### ✨ Features
+
+    - **ts-ioc-container:**
+    replace allowNull() with an optional(...) helper
+    (93f554935f39053662acd9b9c222d2b25ff582f7)
+    - **ts-ioc-container:**
+    add token.skipThisScope() and allowNull()
+    (f520a8f9ccf7a203c7555028d0152d5ecaf48f29)
+
+
 # 77.0.0 (2026-11-22)
 
   ### 💥 BREAKING CHANGES
@@ -710,6 +722,7 @@
     - **ts-ioc-container:**
     let @register bind directly from an InjectionToken (#124)
     (0e7490cc0d2957536778fcdf274c135ae9a346ab)
+
 
 
 
