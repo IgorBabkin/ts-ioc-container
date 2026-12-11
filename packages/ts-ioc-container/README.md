@@ -268,7 +268,7 @@ describe('Quickstart', function () {
 - Resolve by alias: `container.resolveByAlias('Alias')` (`{ shallow: true }` for this scope only)
 - Current scope token: `select.scope.current`
 - Lazy token: `select.token('Service').lazy()`
-- Inject decorator: `@inject(required(Token))` / `@inject(required('Key'))` / `@inject(required(Logger))` — the argument is always one `InjectFn`, `required(...)` builds the usual one; `@inject(optional(Token))` injects `null` instead of throwing when the dependency is not found
+- Inject decorator: `@inject(required(Token))` / `@inject(required('Key'))` / `@inject(required(Logger))` — the argument is always one `InjectFn`, `required(...)` builds the usual one; `@inject(optional(Token))` injects `undefined` instead of throwing when the dependency is not found
 - Custom inject function: `@inject(({ scope, args }) => ...)`
 - Map an injected value: `@inject(pipe(required('Key'), sanitize(), validate()))`
 - Property inject: `@hook('onInit', injectProp(required('Key')))`

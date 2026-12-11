@@ -270,7 +270,7 @@ per-scope middleware, is the "Mediator" recipe in `README.md`.
 | --- | --- |
 | `@inject(Token)`, `@inject('Key')`, `@inject(Token, ...mappers)` | `@inject(required(Token))`, `@inject(pipe(required(Token), mapFn))` |
 | `toMappedToken` | `pipe(required(Token), ...mappers)` |
-| `by(Token)` | `required(Token)` — or `optional(Token)` to inject `null` when it is not found |
+| `by(Token)` | `required(Token)` — or `optional(Token)` to inject `undefined` when it is not found |
 | `by(optional(Token))`, `optional(Token).resolve(scope)` | `optional(Token)` is an `InjectFn`: `@inject(optional(Token))`, `optional(Token)({ scope })` |
 | `InjectFn` as `(scope, options)` | `({ scope, args }) => ...` — the scope is inside the options object |
 | `onConstruct`, `onDispose`, `onResolved` decorators from the library | Define your own: `const onConstruct = (fn: HookType) => hook('onConstruct', fn)` |

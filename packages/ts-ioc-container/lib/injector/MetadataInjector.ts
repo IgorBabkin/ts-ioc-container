@@ -57,7 +57,7 @@ export function inject<T>(fn: InjectFn<T>): ParameterDecorator {
  * `lazy` flag: `@inject(required(Token))`, `@inject(required('key'))`,
  * `@inject(required(Logger))`. Being a function, it composes:
  * `pipe(required(Config), (c) => c.apiUrl)`. {@link optional} is the form which
- * injects `null` instead of throwing when the dependency is not found.
+ * injects `undefined` instead of throwing when the dependency is not found.
  *
  * @throws {UnsupportedTokenTypeError} when `target` is none of the three.
  * @throws {DependencyNotFoundError} (when the returned function is called) if the dependency is not found.
@@ -69,32 +69,32 @@ export const required = <T>(target: InjectionToken<T> | DependencyKey | construc
 
 /**
  * The `InjectFn` which resolves `target` as {@link required} does, but injects
- * `null` instead of throwing `DependencyNotFoundError` when the dependency is not
+ * `undefined` instead of throwing `DependencyNotFoundError` when the dependency is not
  * found: not registered, not visible from the scope, or (after `skipThisScope()`)
  * there is no parent scope. Any other error still throws. Runtime args are
  * forwarded as `required(...)` forwards them.
  *
  * A `DependencyNotFoundError` raised while building a dependency that was found
- * (its own dependency is missing) also injects `null`. A lazy target resolves a
+ * (its own dependency is missing) also injects `undefined`. A lazy target resolves a
  * proxy, so nothing is found or missing until it is used.
  *
  * @example
  * @register(IErrorHandlerToken)
  * class ErrorHandler implements IErrorHandler {
- *   // each scope's handler links to its parent's, ending in null at the root
- *   constructor(@inject(optional(IErrorHandlerToken.skipThisScope())) private parent: IErrorHandler | null) {}
+ *   // each scope's handler links to its parent's, ending in undefined at the root
+ *   constructor(@inject(optional(IErrorHandlerToken.skipThisScope())) private parent?: IErrorHandler) {}
  * }
  *
  * @throws {UnsupportedTokenTypeError} when `target` is not a token, a `DependencyKey` or a class.
  */
-export const optional = <T>(target: InjectionToken<T> | DependencyKey | constructor<T>): InjectFn<T | null> => {
+export const optional = <T>(target: InjectionToken<T> | DependencyKey | constructor<T>): InjectFn<T | undefined> => {
   const resolve = required(target);
   return (options) => {
     try {
       return resolve(options);
     } catch (e) {
       if (e instanceof DependencyNotFoundError) {
-        return null;
+        return undefined;
       }
       throw e;
     }

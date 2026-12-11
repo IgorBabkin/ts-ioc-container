@@ -331,7 +331,7 @@ forwards the runtime args (the cascade). A mapped value is
 `pipe(required(Config), (c) => c.apiUrl)`. Prefer `required(...)` over spelling the arrow
 out; write the arrow only when the site wants something `required` doesn't do (no
 args forwarded, the scope itself, a computed value). `optional(target)`, its
-sibling, injects `null` instead of throwing `DependencyNotFoundError` when the
+sibling, injects `undefined` instead of throwing `DependencyNotFoundError` when the
 dependency is not found — `@inject(optional(Token.skipThisScope()))`. Both are
 `InjectFn`s, not tokens (ADR 0025).
 `resolveArgs(target)` stores those functions and calls each with the options it
