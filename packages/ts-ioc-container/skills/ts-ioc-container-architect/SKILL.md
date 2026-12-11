@@ -63,7 +63,7 @@ layers + mediator + unit of work.
 - **`@register(Token, ...mappers)`.** Never `@register(bindTo(Token))`, and
   never two `@register`s on one class: give layer decorators a `...mappers`
   parameter. Use the fluent `.bindTo(...)` only for `R.fromValue` / `R.fromFn`.
-- **Every constructor param gets `@inject(...)`**, usually `@inject(required(Token))`; `@inject(optional(Token))` injects `null` instead of throwing when the dependency is not found.
+- **Every constructor param gets `@inject(...)`**, usually `@inject(required(Token))`; `@inject(optional(Token))` injects `undefined` instead of throwing when the dependency is not found.
   Params without it are `undefined`. Runtime args are passed as they are and
   never resolved; use `token.argsFn(...)` or `byArgs(...)`.
 - **Hooks are yours.** The library ships no hook names and no runner. Define

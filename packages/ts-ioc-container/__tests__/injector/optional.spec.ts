@@ -18,7 +18,7 @@ const IErrorHandlerToken = new SingleToken<IErrorHandler>('IErrorHandler');
 
 @register(IErrorHandlerToken)
 class ErrorHandler implements IErrorHandler {
-  constructor(@inject(optional(IErrorHandlerToken.skipThisScope())) private parent: IErrorHandler | null) {}
+  constructor(@inject(optional(IErrorHandlerToken.skipThisScope())) private parent?: IErrorHandler) {}
 
   handle(e: Error): string[] {
     return ['handled', ...(this.parent?.handle(e) ?? [])];
@@ -26,7 +26,7 @@ class ErrorHandler implements IErrorHandler {
 }
 
 describe('optional(...)', () => {
-  it('builds a linked list of handlers along the scope chain, ending in null at the root', () => {
+  it('builds a linked list of handlers along the scope chain, ending in undefined at the root', () => {
     const app = new Container({ tags: ['application'] }).addRegistration(Registration.fromClass(ErrorHandler));
     const request = app.createScope({ tags: ['request'] });
     const transaction = request.createScope({ tags: ['transaction'] });
@@ -39,12 +39,12 @@ describe('optional(...)', () => {
     ]);
   });
 
-  it('injects null when the key is not registered', () => {
+  it('injects undefined when the key is not registered', () => {
     const token = new SingleToken<string>('missing');
     const scope = new Container();
 
-    expect(optional(token)({ scope })).toBeNull();
-    expect(optional<string>('missing')({ scope })).toBeNull();
+    expect(optional(token)({ scope })).toBeUndefined();
+    expect(optional<string>('missing')({ scope })).toBeUndefined();
   });
 
   it('leaves required(...) of the same token throwing', () => {
@@ -64,7 +64,7 @@ describe('optional(...)', () => {
     expect(optional(EchoToken.args('b'))({ scope, args: ['a'] })).toBe('a-b');
   });
 
-  it('injects null when the registration does not apply to the scope', () => {
+  it('injects undefined when the registration does not apply to the scope', () => {
     const RequestOnlyToken = new SingleToken<string>('RequestOnly');
     const scope = new Container({ tags: ['application'] }).addRegistration(
       Registration.fromValue('request')
@@ -72,7 +72,7 @@ describe('optional(...)', () => {
         .when((s) => s.hasTag('request')),
     );
 
-    expect(optional(RequestOnlyToken)({ scope })).toBeNull();
+    expect(optional(RequestOnlyToken)({ scope })).toBeUndefined();
   });
 
   it('rethrows any error other than DependencyNotFoundError', () => {
@@ -89,21 +89,21 @@ describe('optional(...)', () => {
   it('works for alias tokens', () => {
     const scope = new Container();
 
-    expect(optional(new SingleAliasToken<string>('plugin'))({ scope })).toBeNull();
+    expect(optional(new SingleAliasToken<string>('plugin'))({ scope })).toBeUndefined();
     expect(optional(toGroupAlias<string>('plugin'))({ scope })).toEqual([]);
   });
 
-  it('injects null for a missing class dependency and the instance when present', () => {
+  it('injects undefined for a missing class dependency and the instance when present', () => {
     class Logger {}
     class App {
-      constructor(@inject(optional(Logger)) readonly logger: Logger | null) {}
+      constructor(@inject(optional(Logger)) readonly logger?: Logger) {}
     }
     class StrictApp {
-      constructor(@inject(optional(new SingleToken<Logger>('ILogger'))) readonly logger: Logger | null) {}
+      constructor(@inject(optional(new SingleToken<Logger>('ILogger'))) readonly logger?: Logger) {}
     }
     const container = new Container();
 
     expect(container.resolve(App).logger).toBeInstanceOf(Logger);
-    expect(container.resolve(StrictApp).logger).toBeNull();
+    expect(container.resolve(StrictApp).logger).toBeUndefined();
   });
 });
