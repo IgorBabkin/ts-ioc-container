@@ -1,3 +1,18 @@
+# 79.0.0 (2026-12-11)
+
+  ### 💥 BREAKING CHANGES
+
+    - **ts-ioc-container:**
+    optional(...) injects undefined instead of null
+    (6d85948527226cd9e72429f057e40cafffa21526)
+
+  ### ✨ Features
+
+    - **ts-ioc-container:**
+    optional(...) injects undefined instead of null
+    (6d85948527226cd9e72429f057e40cafffa21526)
+
+
 # 78.0.0 (2026-12-11)
 
   ### 💥 BREAKING CHANGES
@@ -737,6 +752,7 @@
     - **ts-ioc-container:**
     let @register bind directly from an InjectionToken (#124)
     (0e7490cc0d2957536778fcdf274c135ae9a346ab)
+
 
 
 
