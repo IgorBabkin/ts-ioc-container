@@ -1,3 +1,18 @@
+# 78.0.0 (2026-12-11)
+
+  ### 💥 BREAKING CHANGES
+
+    - **ts-ioc-container:**
+    rename by to required and make optional an InjectFn
+    (a657cbc595e5d1c6f43e355c3053d9478a24dbc2)
+
+  ### ✨ Features
+
+    - **ts-ioc-container:**
+    rename by to required and make optional an InjectFn
+    (a657cbc595e5d1c6f43e355c3053d9478a24dbc2)
+
+
 # 77.1.0 (2026-12-11)
 
   ### ✨ Features
@@ -722,6 +737,7 @@
     - **ts-ioc-container:**
     let @register bind directly from an InjectionToken (#124)
     (0e7490cc0d2957536778fcdf274c135ae9a346ab)
+
 
 
 
