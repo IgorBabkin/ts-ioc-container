@@ -5,7 +5,6 @@ import { type IRegistration } from '../registration/IRegistration';
 import { type ArgsFn, type ResolveOptions } from '../provider/IProvider';
 import { type Serializable } from '../utils/basic';
 import { type MultiVariantFeatureToken } from './MultiVariantFeatureToken';
-import { DependencyNotFoundError } from '../errors/DependencyNotFoundError';
 
 // Blocks inference from `name` so it must be one of the feature's variants (TS < 5.4 has no NoInfer).
 type NoInferVariant<V> = [V][V extends unknown ? 0 : never];
@@ -18,8 +17,6 @@ export type BindableTokenOptions = {
   memberships?: DependencyKey[];
   /** How many scopes `resolve` climbs before it starts - one per `skipThisScope()`. */
   skipScopes?: number;
-  /** Whether `resolve` returns `null` instead of throwing `DependencyNotFoundError` - set by `allowNull()`. */
-  allowNull?: boolean;
 };
 
 /**
@@ -36,25 +33,16 @@ export abstract class BindableToken<T = any, R = T> extends InjectionToken<R> im
   private readonly isLazyByDefault: boolean;
   private readonly memberships: DependencyKey[];
   private readonly skipScopes: number;
-  private readonly isNullable: boolean;
 
   constructor(
     readonly token: DependencyKey,
-    {
-      getArgsFn = forwardArgs,
-      isLazy = false,
-      tags = [],
-      memberships = [],
-      skipScopes = 0,
-      allowNull = false,
-    }: BindableTokenOptions = {},
+    { getArgsFn = forwardArgs, isLazy = false, tags = [], memberships = [], skipScopes = 0 }: BindableTokenOptions = {},
   ) {
     super(tags);
     this.getArgsFn = getArgsFn;
     this.isLazyByDefault = isLazy;
     this.memberships = memberships;
     this.skipScopes = skipScopes;
-    this.isNullable = allowNull;
   }
 
   /** Binds `r` under this token, and into every feature this token declared itself a variant or fallback of. */
@@ -127,27 +115,6 @@ export abstract class BindableToken<T = any, R = T> extends InjectionToken<R> im
     return this.copy({ skipScopes: this.skipScopes + 1 });
   }
 
-  /**
-   * A new token that resolves `null` instead of throwing `DependencyNotFoundError`
-   * when the dependency is not found - not registered, not visible from the
-   * scope, or (after `skipThisScope()`) there is no parent scope. Any other
-   * error still throws. Together with `skipThisScope()` it links each scope's
-   * implementation to its parent's, ending in `null` at the root.
-   *
-   * A `DependencyNotFoundError` raised while building a dependency that was
-   * found (its own dependency is missing) also resolves `null`. A lazy token
-   * resolves a proxy, so nothing is found or missing until it is used.
-   *
-   * @example
-   * @register(IErrorHandlerToken)
-   * class ErrorHandler implements IErrorHandler {
-   *   constructor(@inject(by(IErrorHandlerToken.skipThisScope().allowNull())) private parent: IErrorHandler | null) {}
-   * }
-   */
-  allowNull(): InjectionToken<R | null> {
-    return this.copy({ allowNull: true });
-  }
-
   addTags(...tags: string[]): this {
     return this.copy({ tags: [...this.getTags(), ...tags] });
   }
@@ -168,26 +135,6 @@ export abstract class BindableToken<T = any, R = T> extends InjectionToken<R> im
     return startScopeOf(s, this.skipScopes);
   }
 
-  /**
-   * Runs a subclass's resolution, turning `DependencyNotFoundError` into `null`
-   * after `allowNull()`.
-   *
-   * @throws {DependencyNotFoundError} when `resolve` throws it and the token does not allow null.
-   */
-  protected orNull<V>(resolve: () => V): V {
-    if (!this.isNullable) {
-      return resolve();
-    }
-    try {
-      return resolve();
-    } catch (e) {
-      if (e instanceof DependencyNotFoundError) {
-        return null as V;
-      }
-      throw e;
-    }
-  }
-
   /** The options a subclass resolves with: runtime args first, then this token's args; lazy if either asks. */
   protected toResolveOptions(s: IContainer, { args = [], lazy }: ResolveOptions = {}): ResolveOptions {
     // `lazy` stays undefined unless someone asked, so a provider's own `lazy()` pipe still applies.
@@ -202,7 +149,6 @@ export abstract class BindableToken<T = any, R = T> extends InjectionToken<R> im
       tags: this.getTags(),
       memberships: this.memberships,
       skipScopes: this.skipScopes,
-      allowNull: this.isNullable,
       ...overrides,
     });
   }

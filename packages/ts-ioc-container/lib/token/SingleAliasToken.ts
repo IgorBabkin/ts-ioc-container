@@ -16,10 +16,8 @@ export class SingleAliasToken<T = any> extends BindableToken<T> {
    * @throws {DependencyNotFoundError} when no accessible registration carries the alias, or a scope to skip has no parent.
    */
   resolve(s: IContainer, options?: ResolveOptions): T {
-    return this.orNull(() => {
-      const scope = this.startScope(s);
-      return scope.resolveOneByAlias<T>(this.token, this.toResolveOptions(scope, options));
-    });
+    const scope = this.startScope(s);
+    return scope.resolveOneByAlias<T>(this.token, this.toResolveOptions(scope, options));
   }
 
   protected bindKey(r: IRegistration<T>) {

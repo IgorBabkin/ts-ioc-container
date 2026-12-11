@@ -26,10 +26,8 @@ export class GroupAliasToken<T = any> extends BindableToken<T, T[]> {
    * @throws {DependencyNotFoundError} when a key registered under the alias has no matching provider, or a scope to skip has no parent.
    */
   resolve(s: IContainer, { shallow, ...options }: ResolveOptions & Partial<WithShallow> = {}): T[] {
-    return this.orNull(() => {
-      const scope = this.startScope(s);
-      return scope.resolveByAlias<T>(this.token, { ...this.toResolveOptions(scope, options), shallow });
-    });
+    const scope = this.startScope(s);
+    return scope.resolveByAlias<T>(this.token, { ...this.toResolveOptions(scope, options), shallow });
   }
 
   protected bindKey(r: IRegistration<T>) {

@@ -1,4 +1,14 @@
-import { by, Container, inject, register, Registration, SingleAliasToken, SingleToken, toGroupAlias } from '../../lib';
+import {
+  by,
+  Container,
+  inject,
+  optional,
+  register,
+  Registration,
+  SingleAliasToken,
+  SingleToken,
+  toGroupAlias,
+} from '../../lib';
 
 interface IErrorHandler {
   handle(e: Error): string[];
@@ -8,14 +18,14 @@ const IErrorHandlerToken = new SingleToken<IErrorHandler>('IErrorHandler');
 
 @register(IErrorHandlerToken)
 class ErrorHandler implements IErrorHandler {
-  constructor(@inject(by(IErrorHandlerToken.skipThisScope().allowNull())) private parent: IErrorHandler | null) {}
+  constructor(@inject(by(optional(IErrorHandlerToken.skipThisScope()))) private parent: IErrorHandler | null) {}
 
   handle(e: Error): string[] {
     return ['handled', ...(this.parent?.handle(e) ?? [])];
   }
 }
 
-describe('token.allowNull()', () => {
+describe('optional(...)', () => {
   it('builds a linked list of handlers along the scope chain, ending in null at the root', () => {
     const app = new Container({ tags: ['application'] }).addRegistration(Registration.fromClass(ErrorHandler));
     const request = app.createScope({ tags: ['request'] });
@@ -32,12 +42,13 @@ describe('token.allowNull()', () => {
   it('resolves null when the key is not registered', () => {
     const token = new SingleToken<string>('missing');
 
-    expect(token.allowNull().resolve(new Container())).toBeNull();
+    expect(optional(token).resolve(new Container())).toBeNull();
+    expect(optional<string>('missing').resolve(new Container())).toBeNull();
   });
 
   it('keeps the original token throwing', () => {
     const token = new SingleToken<string>('missing');
-    token.allowNull();
+    optional(token);
 
     expect(() => token.resolve(new Container())).toThrow();
   });
@@ -48,11 +59,7 @@ describe('token.allowNull()', () => {
       Registration.fromFn(({ args = [] }) => args.join('-')).bindTo(EchoToken),
     );
 
-    expect(
-      EchoToken.args('b')
-        .allowNull()
-        .resolve(container, { args: ['a'] }),
-    ).toBe('a-b');
+    expect(optional(EchoToken.args('b')).resolve(container, { args: ['a'] })).toBe('a-b');
   });
 
   it('resolves null when the registration does not apply to the scope', () => {
@@ -63,7 +70,7 @@ describe('token.allowNull()', () => {
         .when((s) => s.hasTag('request')),
     );
 
-    expect(RequestOnlyToken.allowNull().resolve(app)).toBeNull();
+    expect(optional(RequestOnlyToken).resolve(app)).toBeNull();
   });
 
   it('rethrows any error other than DependencyNotFoundError', () => {
@@ -74,11 +81,27 @@ describe('token.allowNull()', () => {
       }).bindTo(FailingToken),
     );
 
-    expect(() => FailingToken.allowNull().resolve(container)).toThrow(TypeError);
+    expect(() => optional(FailingToken).resolve(container)).toThrow(TypeError);
   });
 
   it('works for alias tokens', () => {
-    expect(new SingleAliasToken<string>('plugin').allowNull().resolve(new Container())).toBeNull();
-    expect(toGroupAlias<string>('plugin').allowNull().resolve(new Container())).toEqual([]);
+    expect(optional(new SingleAliasToken<string>('plugin')).resolve(new Container())).toBeNull();
+    expect(optional(toGroupAlias<string>('plugin')).resolve(new Container())).toEqual([]);
+  });
+});
+
+describe('optional(...) with by(...)', () => {
+  it('injects null for a missing class dependency and the instance when present', () => {
+    class Logger {}
+    class App {
+      constructor(@inject(by(optional(Logger))) readonly logger: Logger | null) {}
+    }
+    class StrictApp {
+      constructor(@inject(by(optional(new SingleToken<Logger>('ILogger')))) readonly logger: Logger | null) {}
+    }
+    const container = new Container();
+
+    expect(container.resolve(App).logger).toBeInstanceOf(Logger);
+    expect(container.resolve(StrictApp).logger).toBeNull();
   });
 });

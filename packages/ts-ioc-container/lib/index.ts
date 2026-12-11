@@ -121,6 +121,7 @@ export {
 // Tokens
 export { InjectionToken, isInjectionToken, forwardArgs } from './token/InjectionToken';
 export { type Injectable, toToken, argToToken } from './token/toToken';
+export { optional } from './token/optional';
 export { GroupAliasToken, toGroupAlias } from './token/GroupAliasToken';
 export { SingleAliasToken, toSingleAlias } from './token/SingleAliasToken';
 export { ClassToken } from './token/ClassToken';
