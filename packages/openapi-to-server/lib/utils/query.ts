@@ -1,5 +1,6 @@
-export type Params = Record<string, string | number | boolean>;
-export type Query = Record<string, string | number | boolean>;
+type UrlValue = string | number | boolean | null | undefined;
+export type Params = Record<string, UrlValue>;
+export type Query = Record<string, UrlValue>;
 export type Body = Record<string, string | number | Date | boolean | object>;
 export type Payload = {
   query?: Query;
@@ -7,7 +8,8 @@ export type Payload = {
   body?: Body;
 };
 
-const isPresent = ([, value]: [string, unknown]) => value !== null && value !== undefined;
+const isPresent = (entry: [string, UrlValue]): entry is [string, NonNullable<UrlValue>] =>
+  entry[1] !== null && entry[1] !== undefined;
 
 export function addPathParams(url: string, params: Params): string {
   return Object.entries(params)
@@ -23,6 +25,9 @@ export function addQueryParams(url: string, query: Query): string {
   return queryStr ? `${url}?${queryStr}` : url;
 }
 
-export const createUrl = (pattern: string, { params = {}, query = {} }: Partial<Payload> = {}): string => {
+// The generated client passes the whole request, but the URL does not depend on its body type.
+type UrlPayload = Pick<Payload, 'params' | 'query'> & { body?: unknown };
+
+export const createUrl = (pattern: string, { params = {}, query = {} }: UrlPayload = {}): string => {
   return addQueryParams(addPathParams(pattern, params ?? {}), query ?? {});
 };

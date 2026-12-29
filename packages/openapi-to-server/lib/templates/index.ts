@@ -31,6 +31,25 @@ Handlebars.registerHelper('render_ref', function (value: string) {
   return last(value.split('/'));
 });
 
+Handlebars.registerHelper('is_ref_wrapper', function (schema: OpenAPIV3.SchemaObject) {
+  const allOf = schema?.allOf;
+  return allOf?.length === 1 && '$ref' in allOf[0] && !schema.properties;
+});
+
+Handlebars.registerHelper('string_enum', function (values: (string | null)[]) {
+  return new Handlebars.SafeString(values.map((value) => JSON.stringify(value)).join(' | '));
+});
+
+Handlebars.registerHelper('needs_null_suffix', function (schema: OpenAPIV3.SchemaObject) {
+  return schema?.nullable && !(schema.type === 'string' && schema.enum?.includes(null));
+});
+
+Handlebars.registerHelper('array_item_type', function (items: OpenAPIV3.SchemaObject) {
+  const type = renderTemplate('JsonSchema.hbs', items);
+  const union = items?.nullable || (items?.type === 'string' && (items.enum?.length ?? 0) > 1);
+  return new Handlebars.SafeString(union ? `(${type})` : type);
+});
+
 Handlebars.registerHelper('filter_parameters', function (list: { in: string }[], value: string) {
   return list.filter((item) => item.in === value);
 });

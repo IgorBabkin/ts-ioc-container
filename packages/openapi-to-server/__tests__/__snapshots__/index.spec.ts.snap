@@ -5,10 +5,9 @@ exports[`openapi-to-server renderComponents should generate component types from
 
 // Components
 export type Item = {
-id: string  ;
-name: string  ;
-}
-;
+  id: string;
+  name: string;
+};
 
 // Http routes
     export type CreateItemPayload = {
@@ -30,8 +29,7 @@ export interface CreateItemHttpRoute extends HttpRoute<CreateItemPayload, Create
 
     export type GetItemsPayload = {
     query: {
-  limit?: number
-  ,
+  limit?: number,
 }
 
 };
@@ -42,8 +40,7 @@ export interface GetItemsResponse extends HttpResponse {
   headers: {
   };
 
-  body:     Item[]
-;
+  body: Item[];
 }
 
 /**
@@ -53,7 +50,7 @@ export interface GetItemsHttpRoute extends HttpRoute<GetItemsPayload, GetItemsRe
 
     export type DeleteItemPayload = {
     params: {
-  id: string  ,
+  id: string,
 }
 
 };
@@ -73,7 +70,7 @@ export interface DeleteItemHttpRoute extends HttpRoute<DeleteItemPayload, Delete
 
     export type GetItemPayload = {
     params: {
-  id: string  ,
+  id: string,
 }
 
 };

@@ -8,7 +8,8 @@ describe('SPEC-005 · query utils', () => {
     });
 
     it('should skip null and undefined values', () => {
-      expect(addPathParams('/users/{id}', { id: undefined as unknown as string })).toBe('/users/{id}');
+      expect(addPathParams('/users/{id}', { id: undefined })).toBe('/users/{id}');
+      expect(addPathParams('/users/{id}', { id: null })).toBe('/users/{id}');
     });
   });
 
@@ -21,7 +22,7 @@ describe('SPEC-005 · query utils', () => {
     });
 
     it('should skip null and undefined values', () => {
-      expect(addQueryParams('/items', { q: undefined as unknown as string, limit: 10 })).toBe('/items?limit=10');
+      expect(addQueryParams('/items', { q: undefined, state: null, limit: 10 })).toBe('/items?limit=10');
     });
 
     it('should return the url untouched when there is nothing to add', () => {
@@ -38,6 +39,11 @@ describe('SPEC-005 · query utils', () => {
     it('should tolerate missing params and query', () => {
       expect(createUrl('/users', {})).toBe('/users');
       expect(createUrl('/users', { body: { name: 'x' } })).toBe('/users');
+    });
+
+    it('accepts a generated payload with nullable fields', () => {
+      const data = { query: { status: null, page: 1 }, body: { name: null } };
+      expect(createUrl('/users', data)).toBe('/users?page=1');
     });
   });
 });
