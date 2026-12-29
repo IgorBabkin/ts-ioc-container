@@ -6,10 +6,9 @@ import { createUrl } from '@ts-ioc-container/openapi-to-server/runtime';
 
 // Components
   export type Item = {
-id: string  ;
-name: string  ;
-}
-;
+  id: string;
+  name: string;
+};
 
 // Routes
     export type CreateItemPayload = {
@@ -20,18 +19,16 @@ export type CreateItemResponse = void;
 
     export type GetItemsPayload = {
     query: {
-  limit?: number
-  ,
+  limit?: number,
 }
 
 };
 
-export type GetItemsResponse =     Item[]
-;
+export type GetItemsResponse = Item[];
 
     export type DeleteItemPayload = {
     params: {
-  id: string  ,
+  id: string,
 }
 
 };
@@ -40,7 +37,7 @@ export type DeleteItemResponse = void;
 
     export type GetItemPayload = {
     params: {
-  id: string  ,
+  id: string,
 }
 
 };
